@@ -1234,16 +1234,10 @@
   .wish-empty{ font-size:13px; color:#C6BEB2; padding:14px 4px; text-align:center; }
 /* ===== 体重日历 ===== */
 .card[data-sec="weight"]{ background:#FFFFFF; border-color:#ECECE6; }
-.wt-title{ display:flex; align-items:center; gap:8px; margin-bottom:16px; }
-.wt-title .wt-tmon{ font-size:16px; font-weight:800; color:#2B2B2B; }
-.wt-title .wt-tsep{ font-size:14px; font-weight:700; color:#2B2B2B; }
-.wt-title .wt-tname{ font-size:15px; font-weight:700; color:#2B2B2B; letter-spacing:1px; }
-.wt-title .wt-edit{ margin-left:auto; border:none; background:transparent; cursor:pointer; padding:4px; line-height:0; border-radius:8px; }
-.wt-title .wt-edit:active{ background:#F2F2EC; }
 .wt-top{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
 .wt-init{ display:flex; align-items:baseline; gap:6px; }
-.wt-init-label{ font-size:14px; color:#8A8A8A; }
-.wt-init-num{ width:78px; border:none; outline:none; background:transparent; font-size:26px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
+.wt-init-label{ font-size:14px; color:#8A8A8A; white-space:nowrap; }
+.wt-init-num{ width:60px; border:none; outline:none; background:transparent; font-size:22px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
 .wt-init-unit{ font-size:14px; color:#8A8A8A; }
 .wt-monthbar{ margin-left:auto; display:flex; align-items:center; gap:4px; }
 .wt-nav{ border:none; background:transparent; font-size:22px; line-height:1; color:#2B2B2B; cursor:pointer; padding:2px 8px; border-radius:8px; }
@@ -1263,7 +1257,6 @@
 .wt-diff{ font-size:9px; font-weight:700; color:#333; line-height:1; margin-top:3px; white-space:nowrap; }
 .wt-day{ font-size:13px; font-weight:700; color:#2B2B2B; }
 .wt-cell input.wt-in{ width:92%; border:none; outline:none; background:transparent; font-family:inherit; font-size:14px; font-weight:800; color:#111; text-align:center; padding:0; }
-.wt-tip{ font-size:11px; color:var(--sub); margin-top:12px; }
 .wt-trend{ margin-top:16px; }
 /* ===== 美美进化动画档案 ===== */
 .card[data-sec="growth"]{ background:#F1F8F2; border-color:#DCEFE2; }
@@ -1939,11 +1932,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     <h2>体重日历</h2>
   </div>
 
-  <div class="wt-title">
-    <span class="wt-tmon" id="wtTitleMonth">—</span><span class="wt-tsep">|</span><span class="wt-tname">体重记录</span>
-    <button type="button" class="wt-edit" id="wtEditBtn" title="编辑初始体重" aria-label="编辑初始体重"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 19.5 L5.4 15.6 L16.2 4.8 C17 4 18.3 4 19.1 4.8 L19.2 4.9 C20 5.7 20 7 19.2 7.8 L8.4 18.6 L4.5 19.5 Z" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/><path d="M14.6 6.4 L17.6 9.4" stroke="#333" stroke-width="1.5"/></svg></button>
-  </div>
-
   <div class="wt-top">
     <div class="wt-init">
       <span class="wt-init-label">初始体重</span>
@@ -1959,7 +1947,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   <div class="wt-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
   <div class="wt-grid" id="wtGrid"></div>
-  <div class="wt-tip">点日期卡片录入 / 修改体重 · 绿▼＝比初始体重轻 红▲＝比初始体重重 · 编辑时清空并确认＝删除当日记录</div>
 
   <div class="schart wt-trend">
     <div class="schart-head"><span class="ct">⚖️ 当月体重趋势（kg）</span></div>
@@ -3507,10 +3494,10 @@ function stGroup(cls, title, items){
   }).join('');
   return '<div class="stgroup '+cls+'"><div class="gttl">'+title+'</div>'+rows+'</div>';
 }
-function lineChart(slots, color, soft, base, baseLabel, ticks, emptyMsg){
+function lineChart(slots, color, soft, base, baseLabel, ticks, emptyMsg, opts){
   var valid = slots.filter(function(p){ return p.v!==null && p.v!==undefined; });
   if(!valid.length) return '<div class="empty">'+(emptyMsg||'暂无睡眠记录，先在上方填写吧')+'</div>';
-  var W=340, H=170, padL=26, padR=12, padT=16, padB=18;
+  var W=340, H=(opts&&opts.H)||170, lineW=(opts&&opts.lineW)||2.5, padL=26, padR=12, padT=16, padB=18;
   var vals = valid.map(function(p){ return p.v; });
   var mx = Math.max.apply(null,vals), mn = Math.min.apply(null,vals);
   if(typeof base==='number'){ if(base>mx) mx=base; if(base<mn) mn=base; }
@@ -3564,7 +3551,7 @@ function lineChart(slots, color, soft, base, baseLabel, ticks, emptyMsg){
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">'
     + (area?('<path d="'+area+'" fill="'+soft+'" stroke="none"/>'):'')
     + grid + baseSvg + single
-    + '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+lineW+'" stroke-linecap="round" stroke-linejoin="round"/>'
     + dots + nums + xlabels + '</svg>';
 }
 function avgOf(arr){
@@ -3707,7 +3694,6 @@ function wtWeightOf(k){
 function renderWeight(){
   var ym = wtYm(); var y=+ym.slice(0,4), m=+ym.slice(5,7);
   el('wtYm').textContent = y+'.'+pad(m);
-  el('wtTitleMonth').textContent = m+'月';
   var ini = el('wtInit');
   var iv = wtInitVal();
   if(document.activeElement !== ini) ini.value = (iv===null ? '' : String(iv));
@@ -3744,7 +3730,8 @@ function renderWeightChart(){
   for(var i=1;i<=dim;i++){
     slots.push({ v: wtWeightOf(y+'-'+pad(m)+'-'+pad(i)), label:String(i) });
   }
-  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', wtInitVal(), null, null, '本月还没有体重记录，点上方日历卡片录入吧');
+  /* 纵轴：50kg 为基准分界，刻度 40/50/60（10kg 一格）；加高画布放大波动，线条更细 */
+  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', 50, null, [40,50,60], '本月还没有体重记录，点上方日历卡片录入吧', {H:250, lineW:1.6});
 }
 /* 点卡片 → 卡内输入；Enter/失焦保存，Esc 取消 */
 el('wtGrid').addEventListener('click', function(e){
@@ -3780,9 +3767,6 @@ el('wtInit').addEventListener('change', function(){
   var v = parseFloat(this.value);
   if(isNaN(v)) delete state.wtInit; else state.wtInit = Math.round(v*10)/10;
   save(); renderWeight();
-});
-el('wtEditBtn').addEventListener('click', function(){
-  var ini = el('wtInit'); ini.focus(); try{ ini.select(); }catch(_e){}
 });
 /* 按月切换 */
 el('wtPrev').addEventListener('click', function(){
