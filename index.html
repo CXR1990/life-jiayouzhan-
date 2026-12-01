@@ -1234,15 +1234,22 @@
   .wish-empty{ font-size:13px; color:#C6BEB2; padding:14px 4px; text-align:center; }
 /* ===== 体重日历 ===== */
 .card[data-sec="weight"]{ background:#FFFFFF; border-color:#ECECE6; }
-.wt-top{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
-.wt-init{ display:flex; align-items:baseline; gap:6px; }
-.wt-init-label{ font-size:14px; color:#8A8A8A; white-space:nowrap; }
-.wt-init-num{ width:60px; border:none; outline:none; background:transparent; font-size:22px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
-.wt-init-unit{ font-size:14px; color:#8A8A8A; }
-.wt-monthbar{ margin-left:auto; display:flex; align-items:center; gap:4px; }
-.wt-nav{ border:none; background:transparent; font-size:22px; line-height:1; color:#2B2B2B; cursor:pointer; padding:2px 8px; border-radius:8px; }
+.wt-top{ display:flex; align-items:center; gap:6px; margin-bottom:14px; flex-wrap:nowrap; min-width:0; }
+.wt-init{ display:flex; align-items:baseline; gap:4px; flex:0 0 auto; }
+.wt-init-label{ font-size:13px; color:#8A8A8A; white-space:nowrap; }
+.wt-init-num{ width:56px; border:none; outline:none; background:transparent; font-size:20px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
+.wt-init-unit{ font-size:13px; color:#8A8A8A; white-space:nowrap; }
+.wt-monthbar{ margin-left:auto; display:flex; align-items:center; gap:2px; flex:0 0 auto; }
+.wt-nav{ border:none; background:transparent; font-size:20px; line-height:1; color:#2B2B2B; cursor:pointer; padding:2px 5px; border-radius:8px; }
 .wt-nav:active{ background:#F2F2EC; }
-.wt-ym{ font-size:22px; font-weight:800; color:#2B2B2B; letter-spacing:1px; min-width:88px; text-align:center; }
+.wt-ym{ font-size:18px; font-weight:800; color:#2B2B2B; letter-spacing:0; min-width:76px; text-align:center; white-space:nowrap; }
+@media (max-width:420px){
+  .wt-init-label{ font-size:12px; }
+  .wt-init-num{ width:52px; font-size:18px; }
+  .wt-init-unit{ font-size:12px; }
+  .wt-ym{ font-size:16px; min-width:68px; }
+  .wt-nav{ font-size:18px; padding:2px 3px; }
+}
 .wt-week{ display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:14px; font-weight:600; color:#BDBDBD; margin-bottom:8px; }
 .wt-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:12px 6px; }
 .wt-wrap{ display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
@@ -1927,11 +1934,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 <!-- 体重日历 -->
 <div class="card" data-sec="weight">
-  <div class="sec-head">
-    <div class="sec-ico" style="background:#EAF1EE;">⚖️</div>
-    <h2>体重日历</h2>
-  </div>
-
   <div class="wt-top">
     <div class="wt-init">
       <span class="wt-init-label">初始体重</span>
@@ -3730,8 +3732,8 @@ function renderWeightChart(){
   for(var i=1;i<=dim;i++){
     slots.push({ v: wtWeightOf(y+'-'+pad(m)+'-'+pad(i)), label:String(i) });
   }
-  /* 纵轴：50kg 为基准分界，刻度 40/50/60（10kg 一格）；加高画布放大波动，线条更细 */
-  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', 50, null, [40,50,60], '本月还没有体重记录，点上方日历卡片录入吧', {H:250, lineW:1.6});
+  /* 纵轴贴近实际体重：基准分界 55kg，刻度 55/60（5kg 一格）；加高画布放大波动，线条更细 */
+  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', 55, null, [55,60], '本月还没有体重记录，点上方日历卡片录入吧', {H:250, lineW:1.6});
 }
 /* 点卡片 → 卡内输入；Enter/失焦保存，Esc 取消 */
 el('wtGrid').addEventListener('click', function(e){
