@@ -3532,20 +3532,20 @@ function lineChart(slots, color, soft, base, baseLabel, ticks, emptyMsg, opts){
     xy.push({x:xOf(i), y:yOf(p.v), v:p.v});
   });
   /* 单点：圆点 + 水平直线（延伸到点所在位置） */
+  /* 单点不再画从左端延伸过来的引导线，避免无数据区域出现颜色 */
   var single='';
-  if(xy.length===1){
-    single='<line x1="'+padL+'" y1="'+xy[0].y.toFixed(1)+'" x2="'+xy[0].x.toFixed(1)+'" y2="'+xy[0].y.toFixed(1)+'" stroke="'+color+'" stroke-opacity="0.3" stroke-width="2"/>';
-  }
   var d = 'M'+xy.map(function(p){ return p.x.toFixed(1)+' '+p.y.toFixed(1); }).join(' L');
-  var area = xy.length>1 ? (d+' L'+xy[xy.length-1].x.toFixed(1)+' '+(H-padB)+' L'+padL+' '+(H-padB)+' Z') : '';
+  /* 填充只从首个数据点开始，无数据的月份/日期留白不上色 */
+  var area = xy.length>1 ? (d+' L'+xy[xy.length-1].x.toFixed(1)+' '+(H-padB)+' L'+xy[0].x.toFixed(1)+' '+(H-padB)+' Z') : '';
   var dots = xy.map(function(p){
     return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3" fill="'+color+'" stroke="#fff" stroke-width="1.5"/>';
   }).join('');
-  /* 数据点上方数值（点位多时隔点显示避免拥挤） */
+  /* 数值放在数据点下方（折线不经过），靠近底边时自动改放上方；白色描边兜底保证任何情况下都清晰 */
   var numStep = xy.length>16 ? 2 : 1;
   var nums = xy.map(function(p,i){
     if(i%numStep) return '';
-    return '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-6).toFixed(1)+'" text-anchor="middle" font-size="8" fill="'+color+'" fill-opacity="0.75">'+p.v+'</text>';
+    var ny = (p.y + 12 < H-padB+1) ? p.y+12 : p.y-7;
+    return '<text x="'+p.x.toFixed(1)+'" y="'+ny.toFixed(1)+'" text-anchor="middle" font-size="8" fill="'+color+'" fill-opacity="0.9" stroke="#fff" stroke-width="2.5" paint-order="stroke" stroke-linejoin="round">'+p.v+'</text>';
   }).join('');
   /* 横坐标标签：全部槽位都渲染；日视图单槽时居中 */
   var xfs = n>20 ? 7 : 8;
