@@ -4267,22 +4267,21 @@ list.sort(function(x,y){ return toMin(x.start)-toMin(y.start); });
    两块都拆成半宽(28px)紧贴中轴线，先开始的一条在左、后开始的在右，连续重叠左右交替；
    单独不重叠任务=完整矩形跨在中轴线上；
    文字一行式（事项名+分钟数），跟随各自色块：左半块文字在其左边(右对齐)、右半块/居中块文字在其右边 */
-var axisH = VTL_SPAN*VTL_SCALE;
-var W = box.clientWidth || 390, C = W*0.55; /* 轴线偏右：左侧给时间刻度+文字留位 */
-var CW = 56, HW = 28, GAP = 4;
-/* 锚点色块：取消按时长拉伸的固定高度，压到刚好匹配一行文字（11px字/12px行高 + 上下各2px padding = 16px），
-   这是能看清文字前提下的最小高度，不能再高 */
-var ANCHOR_H = 16;
+var axisH = VTL_SPAN*VTL_SCALE;                 /* 816：时间轴总长度保持不变 */
+var W = box.clientWidth || 390, C = W*0.55;     /* 虚线中轴位置不动 */
+var CW = 56, HW = 28, GAP = 4;                  /* 时长条横向宽度固定不变 */
+var LINE_H = 16;                                /* 文字行高 = 时长条初始高度（11px字/12px行高+上下各2px） */
+var TXT_GAP = 3;                                /* 文字与色块间距：收拢贴紧，左右对称、不过度靠右 */
 var placed = [], html = vtlHoursHtml();
-/* 第0遍：时间几何——只用于「时间接近/重叠」判定，不再决定色块高度 */
+/* 第0遍：时间几何——仅用于「时间接近/重叠」判定以定侧别，逻辑保持原样，不随显示高度变化 */
 var geo = list.map(function(t){
 var top0 = vtlTop(toMin(t.start));
 var h = Math.max(40, vtlTop(toMin(t.end)) - top0);
 if(top0 + h > axisH) top0 = Math.max(0, axisH - h);
 return { top0: top0, h: h, bottom: top0 + h };
 });
-/* 第1遍：定侧别。与前一条色块区域纵向重叠才归为一簇并行对（时间接近的短任务），
-   上一条若是整块则一并改判半块；簇内先开始在左、后开始在右、左右交替。
+/* 第1遍：定侧别（成对拆分/左右交替），逻辑保持原样：
+   与上一条色块区域纵向重叠=并行对，两块拆半宽贴线、先开始在左后开始在右、连续重叠左右交替；
    与谁都不重叠的单任务保持整块压线，不对半切 */
 var sides = [], prevBottom = -1, flip = 'l';
 list.forEach(function(t, i){
@@ -4296,36 +4295,29 @@ else {
 }
 prevBottom = Math.max(prevBottom, g.bottom);
 });
-/* 第2遍：整行定位——色块锚点与文字共用同一个 top（顶部对齐），
-   把「色块+文字」视为一整行做碰撞避让，高度恒为 ANCHOR_H，紧凑对称、不拉长时间轴 */
-var rowRects = [];
-function rowHits(r){ for(var i=0;i<rowRects.length;i++){ var q=rowRects[i]; if(r.x1<q.x2 && r.x2>q.x1 && r.y1<q.y2 && r.y2>q.y1) return true; } return false; }
+/* 第2遍：时长条按时长向下延伸（初始=文字行高），文字独立、静态、顶部对齐、向色块收拢。
+   时长条与文字是两个独立元素，不合并成胶囊；文字锚定起始时间、不随时长变动位置（静态展示） */
 list.forEach(function(t, i){
-var side = sides[i], g = geo[i];
-var w = (side === 'center') ? CW : HW;
-var left = (side === 'center') ? C-CW/2 : (side === 'r') ? C+GAP : C-GAP-w;
+var side = sides[i];
+/* 时长条：顶部锚定真实起始时间，高度=max(文字行高, 时长像素)；计时中随时长向下延伸拉长 */
+var top = vtlTop(toMin(t.start));
+var durPx = vtlTop(toMin(t.end)) - top;
+var barH = Math.min(Math.max(LINE_H, durPx), Math.max(4, axisH - top));
+/* 文字标签：独立一行，字号/行高固定；与时长条共用同一个 top（顶部对齐）；紧贴色块、左右对称 */
 var dur = t.running ? '计时中' : fmtDur(t.min);
-var pw = t.name.length*11 + dur.length*7 + 14;
-var roomSide = (side==='center') ? (W-C-CW/2-20) : (side==='r') ? (W-C-GAP-HW-20) : (C-GAP-HW-48);
-pw = Math.max(56, Math.min(pw, roomSide));
-var px1 = (side==='center') ? C+CW/2+8 : (side==='r') ? C+GAP+HW+8 : C-GAP-HW-8-pw;
-/* 整行包围盒 = 色块 + 文字 */
-var rx1 = Math.min(left, px1), rx2 = Math.max(left+w, px1+pw);
-var y1 = g.top0;
-for(var pt=0; pt<60; pt++){
-if(!rowHits({x1:rx1, x2:rx2, y1:y1, y2:y1+ANCHOR_H})) break;
-y1 += 6;
-}
-y1 = Math.max(0, Math.min(y1, axisH-ANCHOR_H));
-rowRects.push({x1:rx1, x2:rx2, y1:y1, y2:y1+ANCHOR_H});
-placed.push({t:t, side:side, top:y1, left:px1});
+var pw = t.name.length*11 + dur.length*7 + 10;
+var edge = (side === 'center') ? C+CW/2 : C+GAP+HW;   /* 朝文字一侧的色块边缘 */
+var room = (side === 'l') ? (C-GAP-HW-TXT_GAP-48) : (W-edge-TXT_GAP-14);
+pw = Math.max(56, Math.min(pw, room));
+var px1 = (side === 'l') ? (C-GAP-HW-TXT_GAP-pw) : (edge+TXT_GAP);
+placed.push({t:t, side:side, barTop:top, barH:barH, infoTop:top, infoLeft:px1});
 });
 placed.forEach(function(p){
 var t = p.t;
 var cls = (p.side==='r') ? 'half-r' : (p.side==='l') ? 'half-l' : 'center';
 var ttl = t.name+' '+t.start+'-'+t.end+'（'+fmtDur(t.min)+'）'+(t.running?' · 计时中':' · 点击色块删除');
-html += '<div class="vtl-card '+cls+(t.running?' running':'')+'" data-vi="'+list.indexOf(t)+'" style="top:'+Math.round(p.top)+'px; height:'+ANCHOR_H+'px; background:'+t.color+';" title="'+esc(ttl)+'"></div>'
-+'<div class="vtl-info '+cls+'" style="top:'+Math.round(p.top)+'px; left:'+Math.round(p.left)+'px;" title="'+esc(ttl)+'">'
+html += '<div class="vtl-card '+cls+(t.running?' running':'')+'" data-vi="'+list.indexOf(t)+'" style="top:'+Math.round(p.barTop)+'px; height:'+Math.round(p.barH)+'px; background:'+t.color+';" title="'+esc(ttl)+'"></div>'
++'<div class="vtl-info '+cls+'" style="top:'+Math.round(p.infoTop)+'px; left:'+Math.round(p.infoLeft)+'px;" title="'+esc(ttl)+'">'
 +esc(t.name)+' '+(t.running?'计时中':fmtDur(t.min))+'</div>';
 });
 box.innerHTML = html;
@@ -4467,7 +4459,7 @@ el('trackToggle').addEventListener('click', function(){
 el('trackInput').addEventListener('keydown', function(e){ if(e.key==='Enter') el('trackToggle').click(); });
 
 /* 时光小账：常用事项下拉（替换原生 datalist，手机端稳定显示一列文字） */
-var TRACK_PRESETS = ['英语学习','AI学习','自媒体学习','电商学习','做家务','听播客','接/送孩子','社交','工作','工作台打卡','吃饭','运动','听小说','刷视频','养生','拍素材','剪辑','护肤','日记','洗澡','睡觉','化妆','阅读'];
+var TRACK_PRESETS = ['电商学习','AI学习','自媒体学习','英语学习','做家务','接/送孩子','拍素材','剪辑','工作台打卡','吃饭','运动','养生','听播客','听小说','刷视频','护肤','日记','洗澡','睡觉','化妆','阅读','社交','工作'];
 (function trackPresetInit(){
   var btn = el('trackPresetBtn'), panel = el('trackPresetPanel'), input = el('trackInput');
   if(!btn || !panel || !input) return;
