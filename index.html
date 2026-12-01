@@ -1232,6 +1232,39 @@
   .wishitem.done .wi-text{ color:#BDB6AB; text-decoration:line-through; }
   .wishitem .wi-text.zoomAnim{ animation:zoomburst 1.15s cubic-bezier(.2,1.3,.4,1); z-index:2; position:relative; }
   .wish-empty{ font-size:13px; color:#C6BEB2; padding:14px 4px; text-align:center; }
+/* ===== 体重日历 ===== */
+.card[data-sec="weight"]{ background:#FFFFFF; border-color:#ECECE6; }
+.wt-title{ display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.wt-title .wt-tmon{ font-size:16px; font-weight:800; color:#2B2B2B; }
+.wt-title .wt-tsep{ font-size:14px; font-weight:700; color:#2B2B2B; }
+.wt-title .wt-tname{ font-size:15px; font-weight:700; color:#2B2B2B; letter-spacing:1px; }
+.wt-title .wt-edit{ margin-left:auto; border:none; background:transparent; cursor:pointer; padding:4px; line-height:0; border-radius:8px; }
+.wt-title .wt-edit:active{ background:#F2F2EC; }
+.wt-top{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+.wt-init{ display:flex; align-items:baseline; gap:6px; }
+.wt-init-label{ font-size:14px; color:#8A8A8A; }
+.wt-init-num{ width:78px; border:none; outline:none; background:transparent; font-size:26px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
+.wt-init-unit{ font-size:14px; color:#8A8A8A; }
+.wt-monthbar{ margin-left:auto; display:flex; align-items:center; gap:4px; }
+.wt-nav{ border:none; background:transparent; font-size:22px; line-height:1; color:#2B2B2B; cursor:pointer; padding:2px 8px; border-radius:8px; }
+.wt-nav:active{ background:#F2F2EC; }
+.wt-ym{ font-size:22px; font-weight:800; color:#2B2B2B; letter-spacing:1px; min-width:88px; text-align:center; }
+.wt-week{ display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:14px; font-weight:600; color:#BDBDBD; margin-bottom:8px; }
+.wt-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:12px 6px; }
+.wt-wrap{ display:flex; flex-direction:column; align-items:center; gap:5px; min-width:0; }
+.wt-cell{ width:100%; height:62px; box-sizing:border-box; background:#fff; border:1.5px solid #6E6E6E; border-radius:12px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px; position:relative; }
+.wt-cell.empty{ padding-top:0; }
+.wt-cell .wt-dial{ width:80%; max-width:54px; margin-top:8px; display:block; }
+.wt-cell:not(.empty) .wt-dial{ margin-top:0; }
+.wt-val{ font-size:15px; font-weight:800; color:#111; line-height:1; white-space:nowrap; }
+.wt-tri{ font-size:9px; line-height:1; margin-top:3px; }
+.wt-tri.dn{ color:#2FA36B; }
+.wt-tri.up{ color:#E24C4B; }
+.wt-diff{ font-size:9px; font-weight:700; color:#333; line-height:1; margin-top:3px; white-space:nowrap; }
+.wt-day{ font-size:13px; font-weight:700; color:#2B2B2B; }
+.wt-cell input.wt-in{ width:92%; border:none; outline:none; background:transparent; font-family:inherit; font-size:14px; font-weight:800; color:#111; text-align:center; padding:0; }
+.wt-tip{ font-size:11px; color:var(--sub); margin-top:12px; }
+.wt-trend{ margin-top:16px; }
 /* ===== 美美进化动画档案 ===== */
 .card[data-sec="growth"]{ background:#F1F8F2; border-color:#DCEFE2; }
 .gtabs{ display:flex; flex-wrap:nowrap; gap:4px; margin-bottom:14px; }
@@ -1397,6 +1430,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       <div class="navitem" data-nav="memo"><span class="nico">📒</span>备忘录</div>
   <div class="navitem" data-nav="period"><span class="nico">🌸</span>经期管理</div>
   <div class="navitem" data-nav="growth"><span class="nico">🌱</span>美美进化</div>
+  <div class="navitem" data-nav="weight"><span class="nico">⚖️</span>体重日历</div>
 
 <div class="navitem" data-nav="review"><span class="nico">🗓️</span>流水复盘</div>
 <div class="navitem" data-nav="stats"><span class="nico">📊</span>月度统计</div>
@@ -1897,6 +1931,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     </div>
   <div class="gdetail" id="gDetail"><div class="gdbox"><button class="gdclose" id="gdClose">×</button><div id="gdBody"></div></div></div>
   </div>
+
+<!-- 体重日历 -->
+<div class="card" data-sec="weight">
+  <div class="sec-head">
+    <div class="sec-ico" style="background:#EAF1EE;">⚖️</div>
+    <h2>体重日历</h2>
+  </div>
+
+  <div class="wt-title">
+    <span class="wt-tmon" id="wtTitleMonth">—</span><span class="wt-tsep">|</span><span class="wt-tname">体重记录</span>
+    <button type="button" class="wt-edit" id="wtEditBtn" title="编辑初始体重" aria-label="编辑初始体重"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 19.5 L5.4 15.6 L16.2 4.8 C17 4 18.3 4 19.1 4.8 L19.2 4.9 C20 5.7 20 7 19.2 7.8 L8.4 18.6 L4.5 19.5 Z" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/><path d="M14.6 6.4 L17.6 9.4" stroke="#333" stroke-width="1.5"/></svg></button>
+  </div>
+
+  <div class="wt-top">
+    <div class="wt-init">
+      <span class="wt-init-label">初始体重</span>
+      <input type="number" id="wtInit" class="wt-init-num" step="0.1" inputmode="decimal" placeholder="0.0">
+      <span class="wt-init-unit">kg</span>
+    </div>
+    <div class="wt-monthbar">
+      <button class="wt-nav" id="wtPrev" type="button" title="上个月">‹</button>
+      <div class="wt-ym" id="wtYm">—</div>
+      <button class="wt-nav" id="wtNext" type="button" title="下个月">›</button>
+    </div>
+  </div>
+
+  <div class="wt-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+  <div class="wt-grid" id="wtGrid"></div>
+  <div class="wt-tip">点日期卡片录入 / 修改体重 · 绿▼＝比初始体重轻 红▲＝比初始体重重 · 编辑时清空并确认＝删除当日记录</div>
+
+  <div class="schart wt-trend">
+    <div class="schart-head"><span class="ct">⚖️ 当月体重趋势（kg）</span></div>
+    <div class="schart-body" id="wtChart"></div>
+  </div>
+</div>
 
 <!-- 流水复盘 -->
 <div class="card" data-sec="review">
@@ -3438,9 +3507,9 @@ function stGroup(cls, title, items){
   }).join('');
   return '<div class="stgroup '+cls+'"><div class="gttl">'+title+'</div>'+rows+'</div>';
 }
-function lineChart(slots, color, soft, base, baseLabel, ticks){
+function lineChart(slots, color, soft, base, baseLabel, ticks, emptyMsg){
   var valid = slots.filter(function(p){ return p.v!==null && p.v!==undefined; });
-  if(!valid.length) return '<div class="empty">暂无睡眠记录，先在上方填写吧</div>';
+  if(!valid.length) return '<div class="empty">'+(emptyMsg||'暂无睡眠记录，先在上方填写吧')+'</div>';
   var W=340, H=170, padL=26, padR=12, padT=16, padB=18;
   var vals = valid.map(function(p){ return p.v; });
   var mx = Math.max.apply(null,vals), mn = Math.min.apply(null,vals);
@@ -3619,6 +3688,112 @@ el('sleepCharts').addEventListener('click', function(e){
   var metric = b.closest('.period-toggle').dataset.metric;
   sleepPeriod[metric] = b.dataset.p;
   renderSleepCharts();
+});
+
+/* ================= 体重日历 ================= */
+var WT_DIAL = '<svg class="wt-dial" viewBox="0 0 56 22" xmlns="http://www.w3.org/2000/svg"><path d="M10 20 A 18 18 0 0 1 46 20" fill="none" stroke="#4A4A4A" stroke-width="1.6" stroke-linecap="round"/><g stroke="#4A4A4A" stroke-width="1.2" stroke-linecap="round"><line x1="28" y1="2" x2="28" y2="5"/><line x1="37" y1="4.4" x2="35.5" y2="7"/><line x1="19" y1="4.4" x2="20.5" y2="7"/><line x1="43.6" y1="11" x2="42" y2="12.5"/><line x1="12.4" y1="11" x2="14" y2="12.5"/></g></svg>';
+var weightMonth = null; /* null＝跟随顶部日期所在月份；点箭头切换后固定到所选月份 */
+function wtYm(){ return weightMonth || (curDate.slice(0,4)+'-'+curDate.slice(5,7)); }
+function wtInitVal(){
+  var v = parseFloat(state.wtInit);
+  return isNaN(v) ? null : Math.round(v*10)/10;
+}
+function wtWeightOf(k){
+  var d = state.days[k];
+  if(!d || d.weight===undefined || d.weight===null || d.weight==='') return null;
+  var v = parseFloat(d.weight);
+  return isNaN(v) ? null : Math.round(v*10)/10;
+}
+function renderWeight(){
+  var ym = wtYm(); var y=+ym.slice(0,4), m=+ym.slice(5,7);
+  el('wtYm').textContent = y+'.'+pad(m);
+  el('wtTitleMonth').textContent = m+'月';
+  var ini = el('wtInit');
+  var iv = wtInitVal();
+  if(document.activeElement !== ini) ini.value = (iv===null ? '' : String(iv));
+  var lead = (new Date(y, m-1, 1).getDay()+6)%7;   /* 周一开头，与表头 一~日 对齐 */
+  var dim = new Date(y, m, 0).getDate();
+  var html = '';
+  for(var i=0;i<lead;i++) html += '<div class="wt-blank"></div>';
+  for(var d=1; d<=dim; d++){
+    var k = y+'-'+pad(m)+'-'+pad(d);
+    var w = wtWeightOf(k);
+    if(w===null){
+      /* 未录入：只保留空的秤表盘轮廓，无数字、无箭头 */
+      html += '<div class="wt-wrap"><div class="wt-cell empty" data-k="'+k+'">'+WT_DIAL+'</div><div class="wt-day">'+pad(d)+'</div></div>';
+    } else {
+      var mid = '';
+      if(iv!==null){
+        var diff = Math.round((w-iv)*10)/10;
+        mid = (diff<=0)
+          ? '<span class="wt-tri dn">▼</span><div class="wt-diff">'+Math.abs(diff).toFixed(1)+'kg</div>'
+          : '<span class="wt-tri up">▲</span><div class="wt-diff">'+diff.toFixed(1)+'kg</div>';
+      }
+      html += '<div class="wt-wrap"><div class="wt-cell" data-k="'+k+'"><div class="wt-val">'+w+'</div>'+mid+'</div><div class="wt-day">'+pad(d)+'</div></div>';
+    }
+  }
+  el('wtGrid').innerHTML = html;
+  renderWeightChart();
+}
+/* 当月趋势：仅对已录入日期打点连线，无数据日期跳过（复用 lineChart） */
+function renderWeightChart(){
+  var box = el('wtChart'); if(!box) return;
+  var ym = wtYm(); var y=+ym.slice(0,4), m=+ym.slice(5,7);
+  var dim = new Date(y, m, 0).getDate();
+  var slots = [];
+  for(var i=1;i<=dim;i++){
+    slots.push({ v: wtWeightOf(y+'-'+pad(m)+'-'+pad(i)), label:String(i) });
+  }
+  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', wtInitVal(), null, null, '本月还没有体重记录，点上方日历卡片录入吧');
+}
+/* 点卡片 → 卡内输入；Enter/失焦保存，Esc 取消 */
+el('wtGrid').addEventListener('click', function(e){
+  var c = e.target.closest('.wt-cell');
+  if(!c || c.classList.contains('editing')) return;
+  var k = c.dataset.k;
+  var cur = wtWeightOf(k);
+  c.classList.add('editing');
+  c.innerHTML = '<input type="number" class="wt-in" step="0.1" inputmode="decimal" placeholder="kg" value="'+(cur===null?'':cur)+'">';
+  var inp = c.querySelector('input');
+  inp.focus();
+  if(inp.value){ try{ inp.select(); }catch(_e){} }
+  setTimeout(function(){ try{ inp.scrollIntoView({block:'center', behavior:'smooth'}); }catch(_e){} }, 280);
+});
+el('wtGrid').addEventListener('keydown', function(e){
+  var inp = e.target.closest && e.target.closest('input.wt-in'); if(!inp) return;
+  if(e.key==='Enter'){ inp.blur(); }
+  else if(e.key==='Escape'){ renderWeight(); }
+});
+el('wtGrid').addEventListener('focusout', function(e){
+  var inp = e.target.closest && e.target.closest('input.wt-in'); if(!inp) return;
+  if(!el('wtGrid').contains(inp)) return;   /* Esc 重渲染后触发的 blur 不再提交 */
+  var c = inp.closest('.wt-cell'); if(!c || !c.dataset.k) return;
+  var raw = inp.value.trim();
+  var v = parseFloat(raw);
+  var day = state.days[c.dataset.k];
+  if(isNaN(v)){ if(day) delete day.weight; }   /* 清空确认＝删除当日记录 */
+  else { getDay(c.dataset.k).weight = Math.round(v*10)/10; }
+  save(); renderWeight();
+});
+/* 初始体重：直接改数字或点右上角铅笔聚焦编辑 */
+el('wtInit').addEventListener('change', function(){
+  var v = parseFloat(this.value);
+  if(isNaN(v)) delete state.wtInit; else state.wtInit = Math.round(v*10)/10;
+  save(); renderWeight();
+});
+el('wtEditBtn').addEventListener('click', function(){
+  var ini = el('wtInit'); ini.focus(); try{ ini.select(); }catch(_e){}
+});
+/* 按月切换 */
+el('wtPrev').addEventListener('click', function(){
+  var ym = wtYm(); var y=+ym.slice(0,4), m=+ym.slice(5,7)-1;
+  if(m<1){ m=12; y--; }
+  weightMonth = y+'-'+pad(m); renderWeight();
+});
+el('wtNext').addEventListener('click', function(){
+  var ym = wtYm(); var y=+ym.slice(0,4), m=+ym.slice(5,7)+1;
+  if(m>12){ m=1; y++; }
+  weightMonth = y+'-'+pad(m); renderWeight();
 });
 
 /* ================= 财务汇总趋势（内嵌在财务板块） ================= */
@@ -4895,7 +5070,7 @@ function renderAll(){
   safeRender(function(){ renderTodos(); renderParts(); });
   safeRender(function(){ renderCheckGrid('healthGrid', 'health'); renderCheckGrid('skinGrid', 'skin'); renderCheckGrid('habitGrid', 'habit'); });
   safeRender(function(){ renderFinStats(); renderFinCharts(); renderNotes(); renderPocket(); });
-  safeRender(function(){ renderEngStats(); renderStats(); renderSleepCharts(); renderJar(); renderTrack(); renderPeriod(); renderGrowth(); renderReview(); });
+  safeRender(function(){ renderEngStats(); renderStats(); renderSleepCharts(); renderJar(); renderTrack(); renderPeriod(); renderGrowth(); renderReview(); renderWeight(); });
   safeRender(renderMemos);
   safeRender(renderWishes);
 }
