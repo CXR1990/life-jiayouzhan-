@@ -4278,27 +4278,29 @@ var CW = 56, HW = 28, GAP = 2;                  /* 时长条横向宽度固定�
 var CAP_H = 16;                                 /* 文字胶囊高度 = 时长色块初始高度：同一个数注入两者 inline height，严格相等 */
 var TXT_GAP = 4;                                /* 胶囊与色块之间的均匀缝隙：胶囊外缘到虚线≈32px，左右两侧一致 */
 var placed = [], html = vtlHoursHtml();
-/* 第0遍：时间几何——仅用于「时间接近/重叠」判定以定侧别，逻辑保持原样，不随显示高度变化 */
+/* 第0遍：时间几何——用真实显示高度（与色块实际渲染一致），仅用于拥挤碰撞判定 */
 var geo = list.map(function(t){
 var top0 = vtlTop(toMin(t.start));
-var h = Math.max(40, vtlTop(toMin(t.end)) - top0);
+var h = Math.max(CAP_H, vtlTop(toMin(t.end)) - top0);
 if(top0 + h > axisH) top0 = Math.max(0, axisH - h);
 return { top0: top0, h: h, bottom: top0 + h };
 });
-/* 第1遍：定侧别（成对拆分/左右交替），逻辑保持原样：
-   与上一条色块区域纵向重叠=并行对，两块拆半宽贴线、先开始在左后开始在右、连续重叠左右交替；
-   与谁都不重叠的单任务保持整块压线，不对半切 */
-var sides = [], prevBottom = -1, flip = 'l';
+/* 第1遍：定侧别——文字在哪一侧只是标签位置，不决定色块切半；只有两种情况才拆半边、左右错开：
+   ① 真实并行：本任务开始时任一先前任务尚未结束（同一时间段同步做）；
+   ② 空间拥挤：本任务色块与先前任务色块竖向碰撞，完整横跨胶囊放不下，自动错开半边。
+   其余一律 center：完整横跨虚线的胶囊，左右对称排布 */
+var sides = [], flip = 'l';
 list.forEach(function(t, i){
-var g = geo[i];
-var par = prevBottom >= 0 && g.top0 < prevBottom;
-if(!par){ sides[i] = 'center'; flip = 'l'; }
+var sMin = toMin(t.start), hitJ = -1;
+for(var j=0;j<i;j++){
+if(toMin(list[j].end) > sMin || (geo[i].top0 < geo[j].bottom && geo[i].top0 + geo[i].h > geo[j].top0)){ hitJ = j; break; }
+}
+if(hitJ < 0){ sides[i] = 'center'; flip = 'l'; }
 else {
-  if(sides[i-1] === 'center') sides[i-1] = flip;
-  sides[i] = (flip === 'r') ? 'l' : 'r';
+  if(sides[hitJ] === 'center') sides[hitJ] = (hitJ === i-1) ? flip : 'l'; /* 并行对象从整块并入簇 */
+  sides[i] = (flip === 'r') ? 'l' : 'r';   /* 簇内按开始顺序左右左右交替 */
   flip = sides[i];
 }
-prevBottom = Math.max(prevBottom, g.bottom);
 });
 /* 第2遍：时长色块与文字胶囊严格等高（同源 CAP_H）、顶部对齐、颜色一致、缝隙均匀。
    色块=贴合时间轴的横向胖胶囊条（内端平边贴轴、外端圆润弧），初始高度严格=CAP_H，
@@ -4311,21 +4313,23 @@ var top = vtlTop(toMin(t.start));
 var durPx = vtlTop(toMin(t.end)) - top;
 var barH = Math.min(Math.max(CAP_H, durPx), Math.max(CAP_H, axisH - top));
 /* 胶囊定位：左侧用 right（右对齐、贴色块左缘）、右侧用 left（左对齐、贴色块右缘），缝隙恒为 TXT_GAP、均匀 */
-var pos;
+var pos, posMirror = null;
 if(side === 'l') pos = 'right:'+Math.round(W-(C-GAP-HW-TXT_GAP))+'px';
 else {
   var edge = (side === 'center') ? C+CW/2 : C+GAP+HW;   /* 朝文字一侧的色块边缘 */
   pos = 'left:'+Math.round(edge+TXT_GAP)+'px';
+  if(side === 'center') posMirror = 'right:'+Math.round(W-(C-CW/2-TXT_GAP))+'px'; /* 单任务：左侧对称文字胶囊 */
 }
-placed.push({t:t, side:side, top:top, barH:barH, capH:CAP_H, pos:pos});
+placed.push({t:t, side:side, top:top, barH:barH, capH:CAP_H, pos:pos, posMirror:posMirror});
 });
 placed.forEach(function(p){
 var t = p.t;
 var cls = (p.side==='r') ? 'half-r' : (p.side==='l') ? 'half-l' : 'center';
 var ttl = t.name+' '+t.start+'-'+t.end+'（'+fmtDur(t.min)+'）'+(t.running?' · 计时中':' · 点击色块删除');
+var label = esc(t.name)+' '+(t.running?'计时中':fmtDur(t.min));
 html += '<div class="vtl-card '+cls+(t.running?' running':'')+'" data-vi="'+list.indexOf(t)+'" style="top:'+Math.round(p.top)+'px; height:'+Math.round(p.barH)+'px; background:'+t.color+';" title="'+esc(ttl)+'"></div>'
-+'<div class="vtl-info '+cls+'" style="top:'+Math.round(p.top)+'px; height:'+p.capH+'px; '+p.pos+'; background:'+t.color+';" title="'+esc(ttl)+'">'
-+esc(t.name)+' '+(t.running?'计时中':fmtDur(t.min))+'</div>';
++'<div class="vtl-info '+cls+'" style="top:'+Math.round(p.top)+'px; height:'+p.capH+'px; '+p.pos+'; background:'+t.color+';" title="'+esc(ttl)+'">'+label+'</div>';
+if(p.posMirror) html += '<div class="vtl-info half-l" style="top:'+Math.round(p.top)+'px; height:'+p.capH+'px; '+p.posMirror+'; background:'+t.color+';" title="'+esc(ttl)+'">'+label+'</div>';
 });
 box.innerHTML = html;
 box.querySelectorAll('.vtl-card').forEach(function(card){
