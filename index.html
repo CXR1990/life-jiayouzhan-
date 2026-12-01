@@ -1143,13 +1143,13 @@
   .vtl-hour{ position:absolute; left:8px; font-size:11px; font-weight:700;
     color:#8B7A5C; transform:translateY(-50%); font-variant-numeric:tabular-nums; z-index:3; }
   .vtl-items{ position:relative; height:816px; }
-  /* 时长色块：独立细色条（小圆角、无阴影/无描边），初始高度由 JS 的 CAP_H 注入，严格等于文字胶囊高度；
-     计时中只向下延伸高度，横向宽度固定不变，禁止做成胖胖的圆角胶囊 */
-  .vtl-card{ position:absolute; width:56px; border-radius:4px; cursor:pointer; z-index:1;
+  /* 时长色块：独立胖胖圆角胶囊条（左右两端圆润弧形、无阴影/无描边），初始高度由 JS 的 CAP_H 注入，
+     严格等于文字胶囊高度；计时中只向下延伸高度，横向宽度固定不变 */
+  .vtl-card{ position:absolute; width:56px; border-radius:999px; cursor:pointer; z-index:1;
     box-sizing:border-box; }
   .vtl-card.center{ left:55%; transform:translateX(-50%); }
-  .vtl-card.half-r{ left:calc(55% + 4px); width:28px; border-radius:0 4px 4px 0; }
-  .vtl-card.half-l{ right:calc(45% + 4px); width:28px; border-radius:4px 0 0 4px; }
+  .vtl-card.half-r{ left:calc(55% + 2px); width:28px; }
+  .vtl-card.half-l{ right:calc(45% + 2px); width:28px; }
   .vtl-card.running{ animation:pulseLive 1.1s ease-in-out infinite; }
   /* 文字胶囊：矮款圆角背景（颜色与对应时长色块完全一致），字号11px/行高12px，
      height 由 JS 的 CAP_H 注入，与时长色块初始高度同源、严格等高；与色块同 top 顶部对齐 */
@@ -4273,9 +4273,9 @@ list.sort(function(x,y){ return toMin(x.start)-toMin(y.start); });
    文字一行式（事项名+分钟数），跟随各自色块：左半块文字在其左边(右对齐)、右半块/居中块文字在其右边 */
 var axisH = VTL_SPAN*VTL_SCALE;                 /* 816：时间轴总长度保持不变 */
 var W = box.clientWidth || 390, C = W*0.55;     /* 虚线中轴位置不动 */
-var CW = 56, HW = 28, GAP = 4;                  /* 时长条横向宽度固定不变 */
+var CW = 56, HW = 28, GAP = 2;                  /* 时长条横向宽度固定不变；半块到虚线的缝收到2px，让文字整体靠向虚线 */
 var CAP_H = 16;                                 /* 文字胶囊高度 = 时长色块初始高度：同一个数注入两者 inline height，严格相等 */
-var TXT_GAP = 6;                                /* 胶囊与色块之间的均匀缝隙，左右两侧一致 */
+var TXT_GAP = 4;                                /* 胶囊与色块之间的均匀缝隙：胶囊外缘到虚线≈32px，左右两侧一致 */
 var placed = [], html = vtlHoursHtml();
 /* 第0遍：时间几何——仅用于「时间接近/重叠」判定以定侧别，逻辑保持原样，不随显示高度变化 */
 var geo = list.map(function(t){
@@ -4300,7 +4300,7 @@ else {
 prevBottom = Math.max(prevBottom, g.bottom);
 });
 /* 第2遍：时长色块与文字胶囊严格等高（同源 CAP_H）、顶部对齐、颜色一致、缝隙均匀。
-   色块=独立细色条，初始高度严格=CAP_H，计时中只向下延伸高度、横向宽度固定，不做胖圆角胶囊；
+   色块=独立胖胖圆角胶囊条，初始高度严格=CAP_H，计时中只向下延伸高度、横向宽度固定；
    胶囊=独立矮圆角文字标签，静态不动；两者各自独立 div，严禁合并成一个组件 */
 list.forEach(function(t, i){
 var side = sides[i];
