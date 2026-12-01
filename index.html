@@ -1143,14 +1143,18 @@
   .vtl-hour{ position:absolute; left:8px; font-size:11px; font-weight:700;
     color:#8B7A5C; transform:translateY(-50%); font-variant-numeric:tabular-nums; z-index:3; }
   .vtl-items{ position:relative; height:816px; }
-  .vtl-card{ position:absolute; width:56px; border-radius:14px; cursor:pointer; z-index:1;
-    box-shadow:0 2px 8px rgba(180,140,90,.22); box-sizing:border-box; padding:2px 0; }
+  /* 时长色块：独立细色条（小圆角、无阴影/无描边），初始高度由 JS 的 CAP_H 注入，严格等于文字胶囊高度；
+     计时中只向下延伸高度，横向宽度固定不变，禁止做成胖胖的圆角胶囊 */
+  .vtl-card{ position:absolute; width:56px; border-radius:4px; cursor:pointer; z-index:1;
+    box-sizing:border-box; }
   .vtl-card.center{ left:55%; transform:translateX(-50%); }
-  .vtl-card.half-r{ left:calc(55% + 4px); width:28px; border-radius:0 14px 14px 0; }
-  .vtl-card.half-l{ right:calc(45% + 4px); width:28px; border-radius:14px 0 0 14px; }
-  .vtl-card.running{ animation:pulseLive 1.1s ease-in-out infinite; outline:3px solid var(--accent-soft); }
-  /* 事项文字：裸写，无圆角外框、无底色卡片；字号11px、行高贴合；色块与文字同 top 顶部对齐 */
-  .vtl-info{ position:absolute; padding:2px 0; font-size:11px; line-height:12px; z-index:2; white-space:nowrap; }
+  .vtl-card.half-r{ left:calc(55% + 4px); width:28px; border-radius:0 4px 4px 0; }
+  .vtl-card.half-l{ right:calc(45% + 4px); width:28px; border-radius:4px 0 0 4px; }
+  .vtl-card.running{ animation:pulseLive 1.1s ease-in-out infinite; }
+  /* 文字胶囊：矮款圆角背景（颜色与对应时长色块完全一致），字号11px/行高12px，
+     height 由 JS 的 CAP_H 注入，与时长色块初始高度同源、严格等高；与色块同 top 顶部对齐 */
+  .vtl-info{ position:absolute; box-sizing:border-box; padding:2px 7px; border-radius:8px;
+    font-size:11px; line-height:12px; color:var(--ink); z-index:2; white-space:nowrap; }
   .vtl-info.half-l{ text-align:right; }
   .track-sub{ font-size:14px; color:var(--accent-deep); font-weight:bold; margin:0 0 10px; letter-spacing:.5px; }
   .piewrap{ display:flex; align-items:stretch; gap:18px; flex-wrap:wrap; min-height:240px; }
@@ -4270,8 +4274,8 @@ list.sort(function(x,y){ return toMin(x.start)-toMin(y.start); });
 var axisH = VTL_SPAN*VTL_SCALE;                 /* 816：时间轴总长度保持不变 */
 var W = box.clientWidth || 390, C = W*0.55;     /* 虚线中轴位置不动 */
 var CW = 56, HW = 28, GAP = 4;                  /* 时长条横向宽度固定不变 */
-var LINE_H = 16;                                /* 文字行高 = 时长条初始高度（11px字/12px行高+上下各2px） */
-var TXT_GAP = 3;                                /* 文字与色块间距：收拢贴紧，左右对称、不过度靠右 */
+var CAP_H = 16;                                 /* 文字胶囊高度 = 时长色块初始高度：同一个数注入两者 inline height，严格相等 */
+var TXT_GAP = 6;                                /* 胶囊与色块之间的均匀缝隙，左右两侧一致 */
 var placed = [], html = vtlHoursHtml();
 /* 第0遍：时间几何——仅用于「时间接近/重叠」判定以定侧别，逻辑保持原样，不随显示高度变化 */
 var geo = list.map(function(t){
@@ -4295,29 +4299,30 @@ else {
 }
 prevBottom = Math.max(prevBottom, g.bottom);
 });
-/* 第2遍：时长条按时长向下延伸（初始=文字行高），文字独立、静态、顶部对齐、向色块收拢。
-   时长条与文字是两个独立元素，不合并成胶囊；文字锚定起始时间、不随时长变动位置（静态展示） */
+/* 第2遍：时长色块与文字胶囊严格等高（同源 CAP_H）、顶部对齐、颜色一致、缝隙均匀。
+   色块=独立细色条，初始高度严格=CAP_H，计时中只向下延伸高度、横向宽度固定，不做胖圆角胶囊；
+   胶囊=独立矮圆角文字标签，静态不动；两者各自独立 div，严禁合并成一个组件 */
 list.forEach(function(t, i){
 var side = sides[i];
-/* 时长条：顶部锚定真实起始时间，高度=max(文字行高, 时长像素)；计时中随时长向下延伸拉长 */
+/* 时长色块：top 锚定真实起始时间；初始高度严格=CAP_H，计时中随时长向下延伸；横向宽度由 CSS 固定 */
 var top = vtlTop(toMin(t.start));
 var durPx = vtlTop(toMin(t.end)) - top;
-var barH = Math.min(Math.max(LINE_H, durPx), Math.max(4, axisH - top));
-/* 文字标签：独立一行，字号/行高固定；与时长条共用同一个 top（顶部对齐）；紧贴色块、左右对称 */
-var dur = t.running ? '计时中' : fmtDur(t.min);
-var pw = t.name.length*11 + dur.length*7 + 10;
-var edge = (side === 'center') ? C+CW/2 : C+GAP+HW;   /* 朝文字一侧的色块边缘 */
-var room = (side === 'l') ? (C-GAP-HW-TXT_GAP-48) : (W-edge-TXT_GAP-14);
-pw = Math.max(56, Math.min(pw, room));
-var px1 = (side === 'l') ? (C-GAP-HW-TXT_GAP-pw) : (edge+TXT_GAP);
-placed.push({t:t, side:side, barTop:top, barH:barH, infoTop:top, infoLeft:px1});
+var barH = Math.min(Math.max(CAP_H, durPx), Math.max(CAP_H, axisH - top));
+/* 胶囊定位：左侧用 right（右对齐、贴色块左缘）、右侧用 left（左对齐、贴色块右缘），缝隙恒为 TXT_GAP、均匀 */
+var pos;
+if(side === 'l') pos = 'right:'+Math.round(W-(C-GAP-HW-TXT_GAP))+'px';
+else {
+  var edge = (side === 'center') ? C+CW/2 : C+GAP+HW;   /* 朝文字一侧的色块边缘 */
+  pos = 'left:'+Math.round(edge+TXT_GAP)+'px';
+}
+placed.push({t:t, side:side, top:top, barH:barH, capH:CAP_H, pos:pos});
 });
 placed.forEach(function(p){
 var t = p.t;
 var cls = (p.side==='r') ? 'half-r' : (p.side==='l') ? 'half-l' : 'center';
 var ttl = t.name+' '+t.start+'-'+t.end+'（'+fmtDur(t.min)+'）'+(t.running?' · 计时中':' · 点击色块删除');
-html += '<div class="vtl-card '+cls+(t.running?' running':'')+'" data-vi="'+list.indexOf(t)+'" style="top:'+Math.round(p.barTop)+'px; height:'+Math.round(p.barH)+'px; background:'+t.color+';" title="'+esc(ttl)+'"></div>'
-+'<div class="vtl-info '+cls+'" style="top:'+Math.round(p.infoTop)+'px; left:'+Math.round(p.infoLeft)+'px;" title="'+esc(ttl)+'">'
+html += '<div class="vtl-card '+cls+(t.running?' running':'')+'" data-vi="'+list.indexOf(t)+'" style="top:'+Math.round(p.top)+'px; height:'+Math.round(p.barH)+'px; background:'+t.color+';" title="'+esc(ttl)+'"></div>'
++'<div class="vtl-info '+cls+'" style="top:'+Math.round(p.top)+'px; height:'+p.capH+'px; '+p.pos+'; background:'+t.color+';" title="'+esc(ttl)+'">'
 +esc(t.name)+' '+(t.running?'计时中':fmtDur(t.min))+'</div>';
 });
 box.innerHTML = html;
