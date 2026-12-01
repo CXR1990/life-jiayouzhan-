@@ -1237,7 +1237,7 @@
 .wt-top{ display:flex; align-items:center; gap:6px; margin-bottom:14px; flex-wrap:nowrap; min-width:0; }
 .wt-init{ display:flex; align-items:baseline; gap:4px; flex:0 0 auto; }
 .wt-init-label{ font-size:13px; color:#8A8A8A; white-space:nowrap; }
-.wt-init-num{ width:56px; border:none; outline:none; background:transparent; font-size:20px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
+.wt-init-num{ width:50px; border:none; outline:none; background:transparent; font-size:18px; font-weight:800; color:#2B2B2B; font-family:inherit; padding:0; text-align:left; }
 .wt-init-unit{ font-size:13px; color:#8A8A8A; white-space:nowrap; }
 .wt-monthbar{ margin-left:auto; display:flex; align-items:center; gap:2px; flex:0 0 auto; }
 .wt-nav{ border:none; background:transparent; font-size:20px; line-height:1; color:#2B2B2B; cursor:pointer; padding:2px 5px; border-radius:8px; }
@@ -1245,7 +1245,7 @@
 .wt-ym{ font-size:18px; font-weight:800; color:#2B2B2B; letter-spacing:0; min-width:76px; text-align:center; white-space:nowrap; }
 @media (max-width:420px){
   .wt-init-label{ font-size:12px; }
-  .wt-init-num{ width:52px; font-size:18px; }
+  .wt-init-num{ width:46px; font-size:17px; }
   .wt-init-unit{ font-size:12px; }
   .wt-ym{ font-size:16px; min-width:68px; }
   .wt-nav{ font-size:18px; padding:2px 3px; }
@@ -1937,7 +1937,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   <div class="wt-top">
     <div class="wt-init">
       <span class="wt-init-label">初始体重</span>
-      <input type="number" id="wtInit" class="wt-init-num" step="0.1" inputmode="decimal" placeholder="0.0">
+      <input type="text" id="wtInit" class="wt-init-num" maxlength="5" inputmode="decimal" placeholder="0.0" autocomplete="off">
       <span class="wt-init-unit">kg</span>
     </div>
     <div class="wt-monthbar">
@@ -3507,8 +3507,10 @@ function lineChart(slots, color, soft, base, baseLabel, ticks, emptyMsg, opts){
   var mx = Math.max.apply(null,vals), mn = Math.min.apply(null,vals);
   if(typeof base==='number'){ if(base>mx) mx=base; if(base<mn) mn=base; }
   (ticks||[]).forEach(function(t){ if(t>mx) mx=t; if(t<mn) mn=t; });
+  if(opts && typeof opts.yMin==='number') mn = opts.yMin;
+  if(opts && typeof opts.yMax==='number') mx = opts.yMax;
   if(mx===mn){ mx = mn+1; }
-  var yOf = function(v){ return H-padB - (v-mn)*(H-padB-padT)/(mx-mn); };
+  var yOf = function(v){ var py = H-padB - (v-mn)*(H-padB-padT)/(mx-mn); if(py<padT) py=padT; if(py>H-padB) py=H-padB; return py; };
   var n = slots.length;
   var xOf = function(i){ return padL + i*(W-padL-padR)/Math.max(1, n-1); };
   if(n===1){ xOf = function(){ return W-padR; }; } /* 日视图：单点放最右端 */
@@ -3735,8 +3737,8 @@ function renderWeightChart(){
   for(var i=1;i<=dim;i++){
     slots.push({ v: wtWeightOf(y+'-'+pad(m)+'-'+pad(i)), label:String(i) });
   }
-  /* 纵轴贴近实际体重：基准分界 55kg，刻度 55/60（5kg 一格）；加高画布放大波动，线条更细 */
-  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', 55, null, [55,60], '本月还没有体重记录，点上方日历卡片录入吧', {H:250, lineW:1.6});
+  /* 纵轴锁定 50~60，仅保留 50/55/60 三个刻度；加高画布放大波动，线条更细 */
+  box.innerHTML = lineChart(slots, '#C77822', '#F8EEDF', 55, null, [50,55,60], '本月还没有体重记录，点上方日历卡片录入吧', {H:250, lineW:1.6, yMin:50, yMax:60});
 }
 /* 点卡片 → 卡内输入；Enter/失焦保存，Esc 取消 */
 el('wtGrid').addEventListener('click', function(e){
@@ -3768,6 +3770,14 @@ el('wtGrid').addEventListener('focusout', function(e){
   save(); renderWeight();
 });
 /* 初始体重：直接改数字或点右上角铅笔聚焦编辑 */
+el('wtInit').addEventListener('input', function(){
+  /* 只允许数字与一个小数点，最多 5 位（如 55.55） */
+  var v = this.value.replace(/[^\d.]/g, '');
+  var i = v.indexOf('.');
+  if(i > -1) v = v.slice(0, i+1) + v.slice(i+1).replace(/\./g, '');
+  if(v.length > 5) v = v.slice(0, 5);
+  if(this.value !== v) this.value = v;
+});
 el('wtInit').addEventListener('change', function(){
   var v = parseFloat(this.value);
   if(isNaN(v)) delete state.wtInit; else state.wtInit = Math.round(v*10)/10;
