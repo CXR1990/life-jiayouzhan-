@@ -3211,6 +3211,9 @@ function bindFin(id, field){
     save(); renderFinStats(); renderFinCharts();
   });
 }
+/* 绑定收入/支出输入框（漏绑会导致输入后汇总与趋势图不更新） */
+bindFin('finInc','income');
+bindFin('finExp','expense');
 function monthSum(ym){
   var inc=0, exp=0;
   Object.keys(state.days).forEach(function(k){
