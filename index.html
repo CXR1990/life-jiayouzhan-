@@ -1143,13 +1143,14 @@
   .vtl-hour{ position:absolute; left:8px; font-size:11px; font-weight:700;
     color:#8B7A5C; transform:translateY(-50%); font-variant-numeric:tabular-nums; z-index:3; }
   .vtl-items{ position:relative; height:816px; }
-  /* 时长色块：独立胖胖圆角胶囊条（左右两端圆润弧形、无阴影/无描边），初始高度由 JS 的 CAP_H 注入，
-     严格等于文字胶囊高度；计时中只向下延伸高度，横向宽度固定不变 */
-  .vtl-card{ position:absolute; width:56px; border-radius:999px; cursor:pointer; z-index:1;
+  /* 时长色块：贴合时间轴的横向胖胖胶囊条——内端平边贴住虚线、外端圆润弧形（参考图2设计理念），
+     不是独立圆点也不是悬浮小圆；初始高度由 JS 的 CAP_H 注入，严格等于文字胶囊高度；
+     计时中只向下延伸高度，横向宽度固定不变 */
+  .vtl-card{ position:absolute; width:56px; border-radius:14px; cursor:pointer; z-index:1;
     box-sizing:border-box; }
   .vtl-card.center{ left:55%; transform:translateX(-50%); }
-  .vtl-card.half-r{ left:calc(55% + 2px); width:28px; }
-  .vtl-card.half-l{ right:calc(45% + 2px); width:28px; }
+  .vtl-card.half-r{ left:calc(55% + 2px); width:28px; border-radius:0 14px 14px 0; }
+  .vtl-card.half-l{ right:calc(45% + 2px); width:28px; border-radius:14px 0 0 14px; }
   .vtl-card.running{ animation:pulseLive 1.1s ease-in-out infinite; }
   /* 文字胶囊：矮款圆角背景（颜色与对应时长色块完全一致），字号11px/行高12px，
      height 由 JS 的 CAP_H 注入，与时长色块初始高度同源、严格等高；与色块同 top 顶部对齐 */
@@ -4300,7 +4301,8 @@ else {
 prevBottom = Math.max(prevBottom, g.bottom);
 });
 /* 第2遍：时长色块与文字胶囊严格等高（同源 CAP_H）、顶部对齐、颜色一致、缝隙均匀。
-   色块=独立胖胖圆角胶囊条，初始高度严格=CAP_H，计时中只向下延伸高度、横向宽度固定；
+   色块=贴合时间轴的横向胖胶囊条（内端平边贴轴、外端圆润弧），初始高度严格=CAP_H，
+   计时中只向下延伸高度、横向宽度固定；
    胶囊=独立矮圆角文字标签，静态不动；两者各自独立 div，严禁合并成一个组件 */
 list.forEach(function(t, i){
 var side = sides[i];
