@@ -1129,6 +1129,20 @@
   .track-preset-panel .pp-item{ display:block; width:100%; text-align:left; padding:10px 12px; border:none; background:#F7F4EE; border-radius:9px; margin-bottom:6px; font-size:14px; color:var(--ink); cursor:pointer; }
   .track-preset-panel .pp-item:last-child{ margin-bottom:0; }
   .track-preset-panel .pp-empty{ font-size:13px; color:#C6BEB2; padding:8px 4px; }
+  /* 手动补记：复制计时输入区同款输入框 + 展开面板（风格统一、手机端不溢出） */
+  .makeup-io{ margin-top:2px; }
+  .makeup-panel{ background:#FDFBF6; border:1px solid #EFE7D6; border-radius:16px;
+    padding:14px 16px; margin:2px 0 14px; box-shadow:0 3px 12px rgba(120,100,70,.06); }
+  .makeup-panel[hidden]{ display:none; }
+  .mk-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .mk-field{ flex:1 1 132px; min-width:0; display:flex; flex-direction:column; gap:5px; margin-bottom:10px; }
+  .mk-field label{ font-size:12px; font-weight:700; color:var(--accent-deep); }
+  .mk-field input{ width:100%; min-width:0; box-sizing:border-box; height:38px; padding:0 10px;
+    border:1px solid #E3D5C2; border-radius:10px; background:#fff; font-size:14px;
+    font-family:inherit; color:var(--ink); }
+  .mk-dur{ font-size:13px; color:var(--accent-deep); font-weight:700; margin:2px 0 12px; }
+  .mk-acts{ display:flex; gap:8px; flex-wrap:wrap; }
+  .mk-acts .btn{ flex:1 1 auto; min-width:88px; }
   .track-live{ font-size:15px; font-weight:bold; color:var(--accent-deep); background:var(--accent-soft);
     border-radius:10px; padding:5px 10px; flex:none; font-variant-numeric:tabular-nums; white-space:nowrap; }
   .track-live.on{ animation:pulseLive 1.1s ease-in-out infinite; }
@@ -1478,6 +1492,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <div class="track-preset-panel" id="trackPresetPanel" hidden></div>
 </div>
 <button class="btn" id="trackToggle">开始计时</button>
+</div>
+<!-- 手动补记：忘记计时？补一下！ -->
+<div class="track-io makeup-io">
+<div class="track-input-wrap">
+<input type="text" id="makeupInput" placeholder="忘记计时？补一下！">
+<button type="button" class="track-preset-btn" id="makeupPresetBtn" aria-label="选择常用事项">▾</button>
+<div class="track-preset-panel" id="makeupPresetPanel" hidden></div>
+</div>
+<button class="btn" id="makeupToggle">补记一段</button>
+</div>
+<!-- 补记展开面板：事项 / 日期 / 开始 / 结束 + 自动时长 + 保存 -->
+<div class="makeup-panel" id="makeupPanel" hidden>
+<div class="mk-row">
+<div class="mk-field"><label>事项</label><input type="text" id="mkName" placeholder="事项名称"></div>
+</div>
+<div class="mk-row">
+<div class="mk-field"><label>日期</label><input type="date" id="mkDate"></div>
+</div>
+<div class="mk-row">
+<div class="mk-field"><label>开始时间</label><input type="time" id="mkStart"></div>
+<div class="mk-field"><label>结束时间</label><input type="time" id="mkEnd"></div>
+</div>
+<div class="mk-dur" id="mkDur">时长：—</div>
+<div class="mk-acts">
+<button class="btn" id="mkSave">保存补记</button>
+<button class="btn ghost" id="mkCancel">取消</button>
+<button class="btn danger" id="mkDelete" hidden>删除这条</button>
+</div>
 </div>
 </div>
 
@@ -4499,7 +4541,7 @@ placed.push({t:t, side:side, top:top, barH:barH, capH:CAP_H, pos:pos, posMirror:
 placed.forEach(function(p){
 var t = p.t;
 var cls = (p.side==='r') ? 'half-r' : (p.side==='l') ? 'half-l' : 'center';
-var ttl = t.name+' '+t.start+'-'+t.end+'（'+fmtDur(t.min)+'）'+(t.running?' · 计时中':' · 点击色块删除');
+var ttl = t.name+' '+t.start+'-'+t.end+'（'+fmtDur(t.min)+'）'+(t.running?' · 计时中':(t.manual?' · 补记 · 点击编辑/删除':' · 点击色块删除'));
 var label = esc(t.name)+' '+(t.running?'计时中':fmtDur(t.min));
 var infoTop = Math.round(p.top + (p.barH - p.capH)/2);   /* 文字在色块内垂直居中 */
 html += '<div class="vtl-card '+cls+(t.running?' running':'')+'" data-vi="'+list.indexOf(t)+'" style="top:'+Math.round(p.top)+'px; height:'+Math.round(p.barH)+'px; background:'+t.color+';" title="'+esc(ttl)+'"></div>'
@@ -4511,6 +4553,7 @@ box.querySelectorAll('.vtl-card').forEach(function(card){
 card.addEventListener('click', function(){
 if(card.classList.contains('running')) return; /* 计时中的在「结束计时」处操作 */
 var t = list[+card.dataset.vi];
+if(t.manual){ if(typeof window.openMakeupEdit==='function') window.openMakeupEdit(t, curDate); return; }
 if(confirm('删除「'+t.name+'」的这条记录？')){
 var i = (day.tracks||[]).indexOf(t);
 if(i>=0){ day.tracks.splice(i,1); save(); renderTrack(); }
@@ -4665,6 +4708,117 @@ var TRACK_PRESETS = ['电商学习','AI学习','自媒体学习','英语学习',
   });
   document.addEventListener('click', function(e){
     if(panel.classList.contains('show') && !panel.contains(e.target) && e.target!==btn) close();
+  });
+})();
+
+/* ===== 手动补记：写入同一 state.days[日期].tracks（manual:true 区分来源），与原计时记录共用一条时间轴 ===== */
+(function makeupInit(){
+  var input = el('makeupInput'), btn = el('makeupToggle'), panel = el('makeupPanel');
+  if(!input || !btn || !panel) return;
+  var editing = null;   /* 正在编辑的原记录：{ref, date} */
+  var dur = el('mkDur');
+
+  /* 补记输入框的常用事项下拉（复用计时区同一套预设） */
+  (function preset(){
+    var pb = el('makeupPresetBtn'), pp = el('makeupPresetPanel');
+    if(!pb || !pp) return;
+    pp.innerHTML = TRACK_PRESETS.map(function(n){
+      return '<button type="button" class="pp-item" data-name="'+esc(n)+'">'+esc(n)+'</button>';
+    }).join('');
+    function close(){ pp.classList.remove('show'); }
+    pb.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(pp.classList.contains('show')) close(); else pp.classList.add('show');
+    });
+    pp.addEventListener('click', function(e){
+      var it = e.target.closest && e.target.closest('.pp-item'); if(!it) return;
+      input.value = it.getAttribute('data-name'); close(); input.focus();
+    });
+    document.addEventListener('click', function(e){
+      if(pp.classList.contains('show') && !pp.contains(e.target) && e.target!==pb) close();
+    });
+  })();
+
+  function recalcDur(){
+    var s = el('mkStart').value, e = el('mkEnd').value;
+    if(!s || !e){ dur.textContent = '时长：—'; return -1; }
+    var d = toMin(e) - toMin(s);
+    dur.textContent = d > 0 ? ('时长：'+fmtDur(d)) : '时长：—（结束需晚于开始）';
+    return d;
+  }
+  function closePanel(){
+    panel.hidden = true; editing = null;
+    el('mkDelete').hidden = true; el('mkSave').textContent = '保存补记';
+    input.value = '';
+  }
+  window.openMakeupEdit = function(t, date){
+    editing = { ref:t, date:date || curDate };
+    el('mkName').value = t.name;
+    el('mkDate').value = editing.date;
+    el('mkStart').value = t.start || '';
+    el('mkEnd').value = t.end || '';
+    el('mkDelete').hidden = false; el('mkSave').textContent = '保存修改';
+    panel.hidden = false; recalcDur();
+    try{ panel.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(_e){}
+  };
+
+  /* 点击「补记一段」：展开面板，事项名取输入框，日期默认当前查看日 */
+  btn.addEventListener('click', function(){
+    var name = input.value.trim();
+    if(!name){ input.focus(); return; }
+    editing = null;
+    el('mkName').value = name;
+    el('mkDate').value = curDate;
+    el('mkStart').value = ''; el('mkEnd').value = '';
+    el('mkDelete').hidden = true; el('mkSave').textContent = '保存补记';
+    panel.hidden = false; recalcDur();
+    try{ el('mkStart').focus(); }catch(_e){}
+  });
+  input.addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
+  el('mkStart').addEventListener('input', recalcDur);
+  el('mkEnd').addEventListener('input', recalcDur);
+  el('mkCancel').addEventListener('click', closePanel);
+
+  /* 保存：校验 → 重叠提醒（可确认后继续）→ 写入对应日期 → 持久化 → 切到该日期展示 */
+  el('mkSave').addEventListener('click', function(){
+    var name = el('mkName').value.trim();
+    var date = el('mkDate').value;
+    var s = el('mkStart').value, e = el('mkEnd').value;
+    if(!name){ alert('请填写事项名称'); el('mkName').focus(); return; }
+    if(!date){ alert('请选择日期'); return; }
+    if(!s || !e){ alert('请填写开始时间和结束时间'); return; }
+    var d = toMin(e) - toMin(s);
+    if(d <= 0){ alert('开始时间不能晚于（或等于）结束时间，请重新填写'); return; }
+    /* 时间重叠提醒：区间相交（边缘相接不算重叠） */
+    var existing = (state.days[date] && state.days[date].tracks) || [];
+    var overlap = existing.some(function(t){
+      if(editing && t === editing.ref) return false;
+      var ts = toMin(t.start), te = toMin(t.end);
+      return !(te <= toMin(s) || ts >= toMin(e));
+    });
+    if(overlap && !confirm('该时段与「'+date+'」已有记录时间重叠，仍要保存吗？')) return;
+    /* 编辑：先从原日期移除旧记录（支持改日期） */
+    if(editing){
+      var oldArr = (state.days[editing.date] && state.days[editing.date].tracks) || [];
+      var idx = oldArr.indexOf(editing.ref);
+      if(idx >= 0) oldArr.splice(idx, 1);
+    }
+    getDay(date).tracks.push({
+      name:name, color:trackColor(name), start:s, end:e, min:d, manual:true
+    });
+    save();
+    curDate = date; finMonth = null; rollover(curDate);
+    closePanel(); renderAll();
+  });
+
+  /* 删除补记记录 */
+  el('mkDelete').addEventListener('click', function(){
+    if(!editing) return;
+    if(!confirm('删除这条补记记录？')) return;
+    var arr = (state.days[editing.date] && state.days[editing.date].tracks) || [];
+    var idx = arr.indexOf(editing.ref);
+    if(idx >= 0) arr.splice(idx, 1);
+    save(); closePanel(); renderAll();
   });
 })();
 
