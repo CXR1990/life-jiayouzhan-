@@ -312,6 +312,68 @@
 .rv-cell.today{ outline:2px solid var(--accent); outline-offset:1px; }
 .rv-future{ opacity:.45; }
 .rv-foot{ margin-top:14px; font-size:11px; color:var(--sub); line-height:1.7; }
+  /* ===== 月复盘 · 横屏数据看板 ===== */
+  #rvMonth{
+    position:fixed; inset:0; z-index:400; display:none; flex-direction:column;
+    background:var(--bg); overflow:hidden; transform-origin:0 0;
+    -webkit-tap-highlight-color:transparent; overscroll-behavior:contain;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  #rvMonth.show{ display:flex; }
+  /* 浏览器不支持旋转锁定时：把看板按横屏尺寸渲染后整体旋转，用户横握手机查看 */
+  #rvMonth.rot{ width:100vh; height:100vw; transform:translateX(100vw) rotate(90deg); }
+  .rvm-head{
+    flex:none; height:var(--hdh,32px); box-sizing:border-box;
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px;
+    padding:0 max(9px, env(safe-area-inset-right)) 0 max(9px, env(safe-area-inset-left));
+  }
+  .rvm-title{
+    justify-self:start; font-size:clamp(11px,1.5vh,14px); font-weight:800; color:#8A5A3B;
+    letter-spacing:1px; white-space:nowrap;
+    font-family:"Yuanti SC","YouYuan","幼圆","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .rvm-mode{ justify-self:center; display:flex; gap:4px; }
+  .rvm-mode button{
+    border:1px solid var(--line); background:#fff; color:var(--sub); line-height:1.15;
+    font-size:clamp(9.5px,1.35vh,11.5px); font-weight:700; padding:4px 11px; border-radius:100px;
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .rvm-mode button.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .rvm-nav{ justify-self:end; display:flex; align-items:center; gap:3px; }
+  .rvm-nav button{
+    width:clamp(20px,2.9vh,24px); height:clamp(20px,2.9vh,24px); flex:none;
+    border:1px solid var(--line); background:#fff; border-radius:50%; padding:0;
+    color:var(--sub); font-size:clamp(12px,1.7vh,14px); line-height:1; cursor:pointer;
+  }
+  .rvm-nav button:active{ background:#F7EEE2; }
+  .rvm-nav span{
+    font-size:clamp(9.5px,1.4vh,12px); font-weight:700; color:var(--ink);
+    min-width:56px; text-align:center; white-space:nowrap;
+  }
+  .rvm-main{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; padding:0 8px; }
+  .rvm-grid{ flex:1 1 auto; min-height:0; display:grid; align-content:stretch; grid-auto-rows:minmax(0,1fr); }
+  .rvm-dh{
+    display:flex; align-items:center; justify-content:center; min-width:0;
+    font-size:var(--df,9px); font-weight:700; color:var(--sub);
+    font-variant-numeric:tabular-nums;
+  }
+  .rvm-dh.today{ color:var(--accent-deep); }
+  .rvm-nm{
+    display:flex; align-items:center; gap:3px; min-width:0; overflow:hidden;
+    font-size:var(--nf,10px); font-weight:700; color:#6E5C45; white-space:nowrap;
+  }
+  .rvm-nm i{ font-style:normal; font-size:.95em; flex:none; }
+  .rvm-nm span{ overflow:hidden; text-overflow:ellipsis; }
+  .rvm-nmh{ visibility:hidden; }
+  .rvm-cell{ border-radius:2px; background:#ECE5D9; min-width:0; min-height:0; }
+  .rvm-cell.on{ box-shadow:inset 0 0 0 1px rgba(0,0,0,.045); border-radius:3px; }
+  .rvm-cell.today{ box-shadow:inset 0 0 0 2px var(--accent); border-radius:3px; }
+  .rvm-cell.on.today{ box-shadow:inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(255,255,255,.72); }
+  .rvm-foot{
+    flex:none; height:var(--fth,16px); line-height:var(--fth,16px); text-align:center;
+    font-size:clamp(8.5px,1.15vh,10.5px); color:#BCB3A6; letter-spacing:.4px;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
   .trend-card{ background:#fff; border:1px solid #E2EFE6; border-radius:14px; padding:14px; margin-bottom:14px; }
   .trend-card .tc-ttl{ font-size:14px; font-weight:800; color:var(--ink); margin-bottom:2px; }
   .trend-card .tc-ttl .tc-u{ font-size:11px; font-weight:500; color:#B69B7C; }
@@ -2162,9 +2224,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <!-- 流水复盘 -->
 <div class="card" data-sec="review">
 <div class="sec-head">
-<div class="sec-ico" style="background:var(--accent-soft);">🗓️</div>
 <h2>流水复盘</h2>
-<span class="hint">自动读取当天各板块记录 · 21:30 后打开即当日完整复盘</span>
 </div>
 <div class="rv-bar">
 <div class="rv-mode">
@@ -2179,7 +2239,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 </div>
 </div>
 <div class="rv-scroll"><div id="rvGrid"></div></div>
-<div class="rv-foot">判定来源：时光小账计时（AI学习 / 自媒体学习 / 电商运营 / 拍素材 / 剪辑 / 听播客 / 运动护肤类事项）· 运动健身打卡 · 肌肤护理打卡 · 英语学习跟读 —— 有当天记录就自动填色，无需手动打勾。</div>
 </div>
 
 <div class="card" data-sec="stats">
@@ -2306,6 +2365,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 <div id="celebrate" data-page-node-id="eCH3rdOaJWoIgRqngJSk79"><div class="inner" data-page-node-id="iJJfHoBET38i9KUTX9JiRd"><div class="big" id="celBig" data-page-node-id="uJbA7LYniBlaM3yc5qmZJa">太棒了！</div><div class="small" id="celSmall" data-page-node-id="J53ElRRekG7OCG4EznTHaF"></div></div></div>
 <!-- 图片灯箱 -->
 <div id="lightbox" data-page-node-id="Yy8yabHFNK3TItGRbGARAP"><img id="lightboxImg" alt="" data-page-node-id="d75iTUY8zD8ofkADKlEEON"></div>
+
+  <!-- 月复盘 · 横屏看板 -->
+  <div id="rvMonth">
+    <div class="rvm-head">
+      <div class="rvm-title">流水复盘</div>
+      <div class="rvm-mode">
+        <button type="button" id="rvmWeek">周复盘</button>
+        <button type="button" id="rvmMonth" class="on">月复盘</button>
+      </div>
+      <div class="rvm-nav">
+        <button type="button" id="rvmPrev" title="上一月">‹</button>
+        <span id="rvmLabel"></span>
+        <button type="button" id="rvmNext" title="下一月">›</button>
+      </div>
+    </div>
+    <div class="rvm-main"><div id="rvmGrid" class="rvm-grid"></div></div>
+    <div class="rvm-foot">21:30 自动更新</div>
+  </div>
 
 <script>
 (function(){
@@ -5976,13 +6053,152 @@ html+='<div class="'+cls+'"'+(done?' style="background:'+it.c+';"':'')+'></div>'
 });
 html+='</div>';
 grid.innerHTML=html;
+if(typeof rvmOpen!=='undefined' && rvmOpen) rvmRender();
 }
+/* ---------- 月复盘 · 横屏数据看板 ---------- */
+var rvmOpen=false, rvmRot=false, rvmDayCache=[];
+function rvmMonthDays(){
+var p=rvAnchor.split('-'), y=parseInt(p[0],10), m=parseInt(p[1],10);
+var n=new Date(y, m, 0).getDate(), out=[];
+for(var i=1;i<=n;i++) out.push(new Date(y,m-1,i));
+return out;
+}
+function rvmLayout(){
+var box=el('rvMonth'), grid=el('rvmGrid'); if(!box||!grid) return;
+var W = rvmRot ? window.innerHeight : window.innerWidth;
+var H = rvmRot ? window.innerWidth  : window.innerHeight;
+var cols = rvmDayCache.length || 31;
+var rows = REVIEW_ITEMS.length || 9;
+var padX = (W<560) ? 6 : 8;
+var innerW = W - padX*2;
+var gap = (innerW<800) ? 1 : 2;
+var nameW = Math.round(Math.max(52, Math.min(96, innerW*0.117)));
+var headH = Math.round(Math.max(26, Math.min(34, H*0.082)));
+var footH = Math.round(Math.max(13, Math.min(18, H*0.042)));
+var mainH = Math.max(80, H - headH - footH);
+var hdrH  = Math.round(Math.max(13, Math.min(19, mainH*0.066)));
+var rowH  = (mainH - hdrH) / rows;
+var cellW = (innerW - nameW - gap*cols) / cols;
+if(!isFinite(cellW) || cellW<=0) cellW=14;
+var dayF  = Math.max(7, Math.min(12, cellW*0.58));
+var nameF = Math.max(8, Math.min(12.5, Math.min((nameW-5)/6.1, rowH*0.40)));
+box.style.setProperty('--hdh', headH+'px');
+box.style.setProperty('--fth', footH+'px');
+var main=box.querySelector('.rvm-main'); if(main) main.style.padding='0 '+padX+'px';
+grid.style.gridTemplateColumns = nameW+'px repeat('+cols+', minmax(0,1fr))';
+grid.style.gridTemplateRows = hdrH+'px';
+grid.style.gap = gap+'px';
+grid.style.setProperty('--df', dayF.toFixed(1)+'px');
+grid.style.setProperty('--nf', nameF.toFixed(1)+'px');
+}
+function rvmRender(){
+var grid=el('rvmGrid'); if(!grid) return;
+var days=rvmMonthDays(); rvmDayCache=days;
+var today=todayStr(), h='';
+el('rvmLabel').textContent = days[0].getFullYear()+'年'+(days[0].getMonth()+1)+'月';
+h += '<div class="rvm-nm rvm-nmh"></div>';
+for(var i=0;i<days.length;i++){
+var k=rvKey(days[i]);
+h += '<div class="rvm-dh'+(k===today?' today':'')+'">'+days[i].getDate()+'</div>';
+}
+REVIEW_ITEMS.forEach(function(it){
+h += '<div class="rvm-nm"><i>'+it.e+'</i><span>'+it.n+'</span></div>';
+days.forEach(function(d){
+var k=rvKey(d), done=false;
+try{ var day=state.days[k]; if(day) done=!!it.chk(day); }catch(e){}
+var cls='rvm-cell';
+if(done) cls+=' on'; else if(k>today) cls+=' fut';
+if(k===today) cls+=' today';
+h += '<div class="'+cls+'"'+(done?' style="background:'+it.c+';"':'')+'></div>';
+});
+});
+grid.innerHTML=h;
+rvmLayout();
+}
+function rvmLockOrient(){
+try{
+if(screen.orientation && screen.orientation.lock){
+var p=screen.orientation.lock('landscape');
+if(p && p.catch) p.catch(function(){});
+}
+}catch(e){}
+}
+function rvmCheckOrient(){
+if(!rvmOpen) return;
+var land = window.innerWidth >= window.innerHeight;
+if(land && rvmRot){ rvmRot=false; el('rvMonth').classList.remove('rot'); }
+else if(!land && !rvmRot){ rvmRot=true; el('rvMonth').classList.add('rot'); }
+rvmLayout();
+}
+function rvmEnter(){
+var box=el('rvMonth'); if(!box||rvmOpen) return;
+rvmOpen=true; rvMode='month';
+document.querySelectorAll('.rv-mode button').forEach(function(x){ x.classList.toggle('on', x.dataset.rvmode==='month'); });
+if(el('rvToday')) el('rvToday').textContent='本月';
+box.classList.add('show');
+document.documentElement.style.overflow='hidden';
+document.body.style.overflow='hidden';
+rvmRender();
+rvmCheckOrient();
+[180,420,900,1500].forEach(function(ms){ setTimeout(function(){ if(rvmOpen) rvmCheckOrient(); }, ms); });
+/* 1) 全屏（隐藏浏览器状态栏等）2) 全屏成功后再锁横屏 */
+var root=document.documentElement, req=null;
+try{
+if(root.requestFullscreen) req=root.requestFullscreen({navigationUI:'hide'});
+else if(root.webkitRequestFullscreen) req=root.webkitRequestFullscreen();
+}catch(e){}
+if(req && req.then) req.then(rvmLockOrient).catch(rvmLockOrient);
+else rvmLockOrient();
+}
+function rvmExit(){
+if(!rvmOpen) return;
+rvmOpen=false;
+var box=el('rvMonth');
+if(box){ box.classList.remove('show'); box.classList.remove('rot'); }
+rvmRot=false; rvmDayCache=[];
+document.documentElement.style.overflow='';
+document.body.style.overflow='';
+try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+try{
+if(document.fullscreenElement || document.webkitFullscreenElement){
+if(document.exitFullscreen) document.exitFullscreen().catch(function(){});
+else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+}
+}catch(e){}
+rvMode='week';
+document.querySelectorAll('.rv-mode button').forEach(function(x){ x.classList.toggle('on', x.dataset.rvmode==='week'); });
+if(el('rvToday')) el('rvToday').textContent='本周';
+renderReview();
+}
+function rvmShift(dir){
+var d=new Date(rvAnchor+'T00:00:00');
+d.setMonth(d.getMonth()+dir);
+rvAnchor=rvKey(d);
+rvmRender();
+}
+if(el('rvmWeek')) el('rvmWeek').addEventListener('click', function(){ rvmExit(); });
+if(el('rvmMonth')) el('rvmMonth').addEventListener('click', function(){ rvmRender(); });
+if(el('rvmPrev')) el('rvmPrev').addEventListener('click', function(){ rvmShift(-1); });
+if(el('rvmNext')) el('rvmNext').addEventListener('click', function(){ rvmShift(1); });
+document.addEventListener('fullscreenchange', function(){
+if(rvmOpen && !document.fullscreenElement) rvmExit();
+});
+document.addEventListener('webkitfullscreenchange', function(){
+if(rvmOpen && !document.fullscreenElement && !document.webkitFullscreenElement) rvmExit();
+});
+window.addEventListener('resize', function(){ if(rvmOpen) rvmCheckOrient(); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ if(rvmOpen) rvmCheckOrient(); },260); });
+document.addEventListener('keydown', function(e){ if(rvmOpen && (e.key==='Escape'||e.keyCode===27)) rvmExit(); });
+
 document.querySelectorAll('.rv-mode button').forEach(function(b){
 b.addEventListener('click', function(){
+var mode=b.dataset.rvmode;
+if(mode==='month'){ rvmEnter(); return; }
+if(rvmOpen){ rvmExit(); return; }
 document.querySelectorAll('.rv-mode button').forEach(function(x){ x.classList.remove('on'); });
 b.classList.add('on');
-rvMode=b.dataset.rvmode;
-el('rvToday').textContent = rvMode==='week' ? '本周' : '本月';
+rvMode='week';
+el('rvToday').textContent='本周';
 renderReview();
 });
 });
