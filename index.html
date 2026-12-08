@@ -1226,26 +1226,122 @@
   .tcal-foot button{ border:none; background:var(--accent-soft); color:var(--accent-deep);
     border-radius:10px; padding:5px 14px; font-size:12px; cursor:pointer; font-family:inherit; }
 
-  /* ===== 心愿清单（与时光小账同配色/同卡片/同排版） ===== */
+  /* ===== 心愿清单 · 我的心愿 / 行动足迹 / 愿望收藏馆 ===== */
   .card[data-sec="wish"]{ background:#FCFBF4; border-color:#EFE7D6; }
-  .card[data-sec="wish"] .sec-head{ justify-content:center; margin-bottom:16px; }
-  .tbox-wish{ background:#F5FAF3; border:1px solid #DFEDD8; }
-  .wish-input{ height:36px; font-size:13px; background:#fff; margin-bottom:12px; }
-  .wish-input::placeholder{ color:#C9C2B8; }
-  .wishlist{ min-height:20px; }
-  .wishitem{ display:flex; align-items:flex-start; gap:10px; padding:9px 12px; border-radius:12px;
-    background:#fff; border:1px solid #F1EADC; margin-bottom:8px; font-size:14px; line-height:1.5;
-    color:var(--ink); cursor:default; }
-  .wishitem:last-child{ margin-bottom:0; }
-  .wishitem:hover{ border-color:#E8DCC8; }
-  .wishitem .cb{ flex:none; margin-top:1px; -webkit-touch-callout:none; }
-  .wishitem .wi-text{ flex:1 1 auto; min-width:0; outline:none; word-break:break-word;
-    border-radius:6px; padding:0 2px; cursor:text; white-space:pre-wrap; }
-  .wishitem .wi-text:focus{ background:#FFFDF6; box-shadow:0 0 0 1px #F0E4D0; }
-  .wishitem.done{ background:#FAF8F3; border-color:#F1EADC; }
-  .wishitem.done .wi-text{ color:#BDB6AB; text-decoration:line-through; }
-  .wishitem .wi-text.zoomAnim{ animation:zoomburst 1.15s cubic-bezier(.2,1.3,.4,1); z-index:2; position:relative; }
-  .wish-empty{ font-size:13px; color:#C6BEB2; padding:14px 4px; text-align:center; }
+  .card[data-sec="wish"] .sec-head{ margin-bottom:22px; }
+  .wsec{ margin-bottom:26px; }
+  .wsec-h{ font-size:18px; color:#C77822; font-weight:800; letter-spacing:1px;
+    font-family:"Yuanti SC","YouYuan","幼圆","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wsec-sub{ font-size:12px; color:var(--sub); margin:4px 0 14px; }
+  .waddrow{ display:flex; gap:8px; align-items:center; }
+  .waddrow input{ flex:1 1 auto; min-width:0; height:40px; font-size:14px; background:#fff; }
+  .waddrow input::placeholder{ color:#C9C2B8; }
+  .waddrow .btn{ flex:none; height:40px; white-space:nowrap; }
+  .wlist{ display:flex; flex-direction:column; gap:12px; }
+  .wcard{ background:#fff; border:1px solid #F1EADC; border-radius:16px; padding:14px 15px;
+    box-shadow:0 2px 8px rgba(224,150,88,.06); }
+  .wcard-top{ display:flex; align-items:flex-start; gap:8px; }
+  .wcard-name{ flex:1 1 auto; min-width:0; font-size:15px; font-weight:800; color:var(--ink); word-break:break-word; }
+  .wcard-ops{ display:flex; gap:2px; flex:none; }
+  .wop{ border:none; background:transparent; color:var(--sub); font-size:12px; padding:4px 6px;
+    cursor:pointer; border-radius:8px; white-space:nowrap; font-family:inherit; }
+  .wop:active{ background:var(--accent-soft); }
+  .wcard-desc{ font-size:13px; color:var(--sub); line-height:1.65; margin-top:6px; word-break:break-word; white-space:pre-wrap; }
+  .wcard-meta{ font-size:11px; color:#B4AC9F; margin-top:8px; line-height:1.8; }
+  .wtag{ display:inline-block; font-size:11px; padding:2px 8px; border-radius:8px;
+    background:var(--mint-soft); color:#5E8C6E; margin-right:6px; }
+  .wtag.money{ background:var(--accent-soft); color:var(--accent-deep); }
+  .wprog{ margin-top:10px; }
+  .wprog-txt{ font-size:12px; color:var(--accent-deep); font-weight:700; margin-bottom:6px; }
+  .wprog-bar{ height:9px; border-radius:6px; background:#F3EADC; overflow:hidden; }
+  .wprog-fill{ height:100%; border-radius:6px; background:var(--accent); transition:width .35s ease; }
+  .wcard-btns{ display:flex; gap:8px; margin-top:12px; }
+  .wcard-btns .btn{ flex:1 1 0; min-width:0; padding:9px 6px; font-size:13px; }
+  .wempty{ font-size:13px; color:#C6BEB2; padding:18px 4px; text-align:center; }
+
+  /* 行动足迹：简洁时间轴 */
+  .wftools{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px; }
+  .wftools select{ flex:1 1 130px; min-width:0; height:34px; font-size:12px; padding:0 8px; }
+  .wftools .btn{ flex:none; height:34px; padding:6px 12px; font-size:12px; }
+  .wf-day{ margin-top:14px; }
+  .wf-dayh{ display:inline-block; font-size:12px; font-weight:800; color:var(--accent-deep);
+    background:var(--accent-soft); padding:4px 11px; border-radius:10px; margin-bottom:9px; }
+  .wf-list{ border-left:2px solid #E7DED0; margin-left:8px; padding-left:14px; }
+  .wf-item{ position:relative; background:#fff; border:1px solid #F1EADC; border-radius:12px;
+    padding:10px 12px; margin-bottom:8px; }
+  .wf-item:before{ content:''; position:absolute; left:-19px; top:16px; width:8px; height:8px;
+    border-radius:50%; background:var(--mint); border:2px solid #fff; }
+  .wf-wish{ font-size:11px; color:#5E8C6E; font-weight:700; margin-bottom:4px; }
+  .wf-text{ font-size:13px; color:var(--ink); line-height:1.65; word-break:break-word; white-space:pre-wrap; }
+  .wf-amt{ font-size:12px; color:var(--accent-deep); font-weight:700; margin-top:5px; }
+  .wf-ops{ text-align:right; margin-top:6px; }
+
+  /* 宝箱入口：页面最下方、水平居中、只有一个插画 */
+  .wchest-wrap{ display:flex; justify-content:center; margin:30px 0 6px; }
+  .wchest{ width:136px; height:auto; cursor:pointer; border:none; background:transparent; padding:0; display:block; }
+  .wchest .lid{ transition:transform .85s cubic-bezier(.3,1.05,.5,1); transform-box:fill-box; transform-origin:0% 100%; }
+  .wchest.open .lid{ transform:translateY(-13px) rotate(-13deg); }
+  .wchest .glow{ opacity:0; transition:opacity .8s ease .15s; }
+  .wchest.open .glow{ opacity:1; }
+  .wchest-wrap.bump{ animation:chestBump .5s ease; }
+  @keyframes chestBump{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+
+  /* 通用小弹窗 */
+  .wmask{ position:fixed; inset:0; background:rgba(60,50,40,.45); z-index:210; display:none;
+    align-items:center; justify-content:center; padding:16px; }
+  .wmask.show{ display:flex; }
+  .wmodal{ background:var(--card); border-radius:18px; width:100%; max-width:420px;
+    max-height:88dvh; overflow-y:auto; padding:20px; box-shadow:0 18px 50px rgba(0,0,0,.22); }
+  .wmodal h3{ font-size:16px; color:#C77822; font-weight:800; margin-bottom:6px; }
+  .wmodal .wsub{ font-size:12px; color:var(--sub); margin-bottom:14px; line-height:1.6; }
+  .wfield{ margin-bottom:12px; }
+  .wfield label{ display:block; font-size:12px; font-weight:700; color:var(--accent-deep); margin-bottom:5px; }
+  .wfield input, .wfield textarea, .wfield select{ width:100%; font-size:14px; }
+  .wfield textarea{ min-height:92px; resize:vertical; line-height:1.6; }
+  .wfield input[type=file]{ font-size:12px; padding:8px; }
+  .wmodal-btns{ display:flex; gap:8px; margin-top:16px; }
+  .wmodal-btns .btn{ flex:1 1 0; min-width:0; }
+  .wlinked{ font-size:13px; color:#5E8C6E; font-weight:800; background:var(--mint-soft);
+    border-radius:10px; padding:8px 11px; margin-bottom:14px; word-break:break-word; }
+
+  /* 照片墙（全屏层） */
+  .wwall{ position:fixed; inset:0; background:var(--bg); z-index:220; display:none; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; }
+  .wwall.show{ display:block; }
+  .wtopbar{ position:sticky; top:0; z-index:2; background:rgba(251,246,239,.94); display:flex; align-items:center;
+    gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .wback{ border:none; background:var(--accent-soft); color:var(--accent-deep); font-size:13px;
+    font-weight:800; padding:7px 13px; border-radius:10px; cursor:pointer; font-family:inherit; flex:none; }
+  .wwall-title{ font-size:14px; color:#8A5A3B; font-weight:700; line-height:1.5; flex:1 1 auto; min-width:0; }
+  .wwall-body{ padding:18px 14px 40px; max-width:760px; margin:0 auto; }
+  .wgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  @media(min-width:760px){ .wgrid{ grid-template-columns:repeat(3,1fr); } }
+  .wgcard{ background:#fff; border:1px solid #F1EADC; border-radius:14px; overflow:hidden; cursor:pointer; }
+  .wgimg{ width:100%; aspect-ratio:1/1; object-fit:cover; display:block; background:var(--mint-soft); }
+  .wgdef{ width:100%; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+    background:var(--mint-soft); font-size:44px; }
+  .wgtxt{ padding:9px 10px 11px; }
+  .wgt{ font-size:13px; font-weight:800; color:var(--ink); word-break:break-word;
+    overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .wgd{ font-size:11px; color:var(--sub); margin-top:4px; }
+  .wwall-empty{ font-size:14px; color:var(--sub); text-align:center; padding:70px 20px; }
+
+  /* 全屏心愿详情 */
+  .wdet{ position:fixed; inset:0; background:var(--bg); z-index:230; display:none; overflow-y:auto;
+    -webkit-overflow-scrolling:touch; }
+  .wdet.show{ display:block; }
+  .wdet-body{ padding:18px 16px 46px; max-width:640px; margin:0 auto; }
+  .wdet-name{ font-size:21px; font-weight:800; color:#C77822; line-height:1.5; margin-bottom:14px; word-break:break-word; }
+  .wdet-row{ margin-bottom:14px; }
+  .wdet-k{ font-size:11px; color:var(--sub); margin-bottom:4px; }
+  .wdet-v{ font-size:14px; color:var(--ink); line-height:1.7; word-break:break-word; white-space:pre-wrap; }
+  .wdet-photo{ width:100%; max-width:420px; border-radius:14px; display:block; cursor:zoom-in; margin-top:4px; }
+  .wdet-eff{ border-left:2px solid #E7DED0; margin-left:6px; padding-left:13px; }
+  .wdet-eff .wf-item{ margin-bottom:8px; }
+  .wlightbox{ position:fixed; inset:0; background:rgba(30,28,24,.94); z-index:240; display:none;
+    align-items:center; justify-content:center; padding:16px; }
+  .wlightbox.show{ display:flex; }
+  .wlightbox img{ max-width:100%; max-height:100%; border-radius:10px; object-fit:contain; }
 /* ===== 体重日历 ===== */
 .card[data-sec="weight"]{ background:#FFFFFF; border-color:#ECECE6; }
 .wt-top{ display:flex; align-items:center; gap:6px; margin-bottom:14px; flex-wrap:nowrap; min-width:0; }
@@ -1550,17 +1646,82 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     </div>
   </div>
 
-  <!-- 心愿清单（样式严格对标时光小账） -->
+  <!-- 心愿清单：我的心愿 → 我的行动足迹 → 愿望收藏馆 -->
   <div class="card" data-sec="wish">
     <div class="sec-head">
       <div class="sec-ico" style="background:var(--mint-soft);">🌟</div>
       <h2>心愿清单</h2>
     </div>
-    <div class="tbox tbox-wish">
-      <input type="text" id="wishInput" class="wish-input" placeholder="写下你的心愿，回车即可添加">
-      <div class="wishlist" id="wishList"></div>
+
+    <!-- 区域1：我的心愿 -->
+    <div class="wsec">
+      <div class="wsec-h">🌟 我的心愿</div>
+      <div class="wsec-sub">小小心愿，慢慢实现。🍊</div>
+      <div class="waddrow">
+        <input type="text" id="wishInput" placeholder="写下一个想实现的小心愿……">
+        <button class="btn" id="wishAddBtn">添加</button>
+      </div>
+      <div class="wlist" id="wishList" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- 区域2：我的行动足迹 -->
+    <div class="wsec" id="wFootSec">
+      <div class="wsec-h">🌱 我的行动足迹</div>
+      <div class="wsec-sub">每一点努力，都算数。</div>
+      <div class="wftools">
+        <select id="wfFilter" aria-label="按心愿筛选"><option value="">全部心愿</option></select>
+        <button class="btn ghost" id="wfAllBtn" type="button">查看全部</button>
+      </div>
+      <div id="wfList"></div>
+    </div>
+
+    <!-- 区域3：愿望收藏馆宝箱入口（只有插画，无标题/数量/说明） -->
+    <div class="wchest-wrap" id="wChestWrap">
+      <button type="button" class="wchest" id="wChestBtn" aria-label="打开愿望收藏馆">
+        <svg viewBox="0 0 160 132" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="118" rx="58" ry="8" fill="#E7EFE6"/>
+          <!-- 箱内透出的柔光（开盖时显现） -->
+          <g class="glow">
+            <path d="M40 62 L120 62 L108 30 L52 30 Z" fill="#FFF3D6" opacity=".9"/>
+            <circle cx="62" cy="48" r="5" fill="#F6C87A"/>
+            <circle cx="80" cy="40" r="6" fill="#F09858"/>
+            <circle cx="98" cy="48" r="5" fill="#F6C87A"/>
+          </g>
+          <!-- 箱体 -->
+          <rect x="26" y="60" width="108" height="52" rx="14" fill="#FFFDF8" stroke="#C9A882" stroke-width="3"/>
+          <rect x="36" y="70" width="88" height="32" rx="9" fill="#DDEEE3"/>
+          <rect x="26" y="86" width="108" height="26" rx="12" fill="#FFFDF8" stroke="#C9A882" stroke-width="3"/>
+          <ellipse cx="36" cy="114" rx="7" ry="4" fill="#E7C79C"/>
+          <ellipse cx="124" cy="114" rx="7" ry="4" fill="#E7C79C"/>
+          <!-- 盖子 -->
+          <g class="lid">
+            <path d="M26 62 C26 34 44 22 80 22 C116 22 134 34 134 62 Z" fill="#FFFDF8" stroke="#C9A882" stroke-width="3"/>
+            <path d="M38 58 C38 38 52 30 80 30 C108 30 122 38 122 58 Z" fill="#DDEEE3"/>
+            <rect x="68" y="18" width="24" height="9" rx="4" fill="#F3C68F" stroke="#C9A882" stroke-width="2"/>
+          </g>
+          <!-- 锁扣 -->
+          <rect x="70" y="72" width="20" height="24" rx="7" fill="#F6B26B" stroke="#D18B4A" stroke-width="2"/>
+          <path d="M80 86 c-4-5-9-2-9 2 c0 3 4 6 9 9 c5-3 9-6 9-9 c0-4-5-7-9-2 z" fill="#E07840"/>
+        </svg>
+      </button>
     </div>
   </div>
+
+  <!-- 心愿：通用小弹窗 -->
+  <div class="wmask" id="wMask"><div class="wmodal" id="wModal"></div></div>
+  <!-- 心愿：照片墙（全屏层） -->
+  <div class="wwall" id="wWall">
+    <div class="wtopbar"><button class="wback" id="wWallBack">← 返回</button>
+      <div class="wwall-title">瞧，这些都是你努力实现的小美好。🍊</div></div>
+    <div class="wwall-body" id="wWallBody"></div>
+  </div>
+  <!-- 心愿：全屏详情 -->
+  <div class="wdet" id="wDet">
+    <div class="wtopbar"><button class="wback" id="wDetBack">← 返回</button></div>
+    <div class="wdet-body" id="wDetBody"></div>
+  </div>
+  <!-- 心愿：照片放大 -->
+  <div class="wlightbox" id="wLightbox"><img id="wLightImg" alt="完成照片"></div>
 
   <!-- 1 待办清单 -->
   <div class="card" data-sec="todo" data-page-node-id="P84BhES8wFE4GPMLG8WSzF">
@@ -2200,7 +2361,7 @@ function save(){
 function load(){
   try{
     var raw = localStorage.getItem(STORE_KEY);
-    if(raw){ var s = JSON.parse(raw); if(s && typeof s==='object'){ state = s; state.days=state.days||{}; state.notes=state.notes||[]; state.pocket=state.pocket||[]; state.videos=state.videos||[]; state.periodDays=state.periodDays||[]; state.growth=state.growth||{records:[]}; state.growth.records=state.growth.records||[]; if(typeof state.coins!=='number') state.coins=0; state.memos=state.memos||[]; state.memoFolders=state.memoFolders||[]; state.wishes=state.wishes||[]; state.finMonthly=state.finMonthly||{};
+    if(raw){ var s = JSON.parse(raw); if(s && typeof s==='object'){ state = s; state.days=state.days||{}; state.notes=state.notes||[]; state.pocket=state.pocket||[]; state.videos=state.videos||[]; state.periodDays=state.periodDays||[]; state.growth=state.growth||{records:[]}; state.growth.records=state.growth.records||[]; if(typeof state.coins!=='number') state.coins=0; state.memos=state.memos||[]; state.memoFolders=state.memoFolders||[]; state.wishes=state.wishes||[]; state.wishEfforts=state.wishEfforts||[]; state.finMonthly=state.finMonthly||{};
       /* 并行计时：旧版单个 activeTrack 迁移为数组 activeTracks */
       if(state.activeTrack && !state.activeTracks) state.activeTracks=[state.activeTrack];
       if(!Array.isArray(state.activeTracks)) state.activeTracks=[];
@@ -4885,146 +5046,392 @@ function renderTrackDate(){
   var b = el('trackDateBtn'); if(b) b.textContent = curDate;
 }
 
-/* ================= 心愿清单 ================= */
-function wishInit(){ if(!Array.isArray(state.wishes)) state.wishes = []; }
-/* 下一个序号：取现有条目开头数字的最大值 +1，删改后不会重号 */
-function wishNextNo(){
-  var mx = 0;
-  state.wishes.forEach(function(w){
-    var m = /^\s*(\d+)/.exec(w.text || '');
-    if(m){ var n = parseInt(m[1], 10); if(!isNaN(n) && n > mx) mx = n; }
+/* ================= 心愿清单 · 我的心愿 / 我的行动足迹 / 愿望收藏馆 =================
+   数据（就地升级，兼容旧 {text,done}）：
+     state.wishes      : {id, text, desc, created, targetDate, type:'normal'|'money',
+                          targetAmount, done, doneDate, donePhoto, doneNote, _ct}
+     state.wishEfforts : {id, wishId, date, text, amount(number|null), _ct}
+   金额收入 = 实时遍历 wishEfforts 求和，只统计 amount 为数字的「收入记录」；不存快照，
+   因此编辑 / 删除记录后，金额总计与进度条自动同步，普通文字记录永远不会被算成收入。
+   照片沿用现有 saveMedia / mediaURL（IndexedDB 存 blob，state 里只存 mediaId）。
+================================================================================ */
+var wishSeq = 0;
+function wishUID(){ return 'w' + Date.now().toString(36) + (++wishSeq).toString(36) + Math.random().toString(36).slice(2,6); }
+function wishInit(){
+  if(!Array.isArray(state.wishes)) state.wishes = [];
+  if(!Array.isArray(state.wishEfforts)) state.wishEfforts = [];
+  var n = state.wishes.length;
+  state.wishes.forEach(function(w, i){
+    if(!w || typeof w !== 'object') return;
+    if(!w.id) w.id = wishUID();
+    if(w._ct === undefined) w._ct = Date.now() - (n-i)*1000;  /* 旧数据按原顺序稳定，新数据总在前 */
+    if(w.desc === undefined) w.desc = '';
+    if(w.created === undefined) w.created = '';               /* 旧数据无创建日，不臆造 */
+    if(w.targetDate === undefined) w.targetDate = '';
+    if(!w.type) w.type = 'normal';
+    if(w.targetAmount === undefined) w.targetAmount = 0;
+    if(w.doneDate === undefined) w.doneDate = '';             /* 旧 done=true 自动归档，完成日留空 */
+    if(w.donePhoto === undefined) w.donePhoto = '';
+    if(w.doneNote === undefined) w.doneNote = '';
   });
-  return mx + 1;
+  state.wishEfforts.forEach(function(e){
+    if(!e || typeof e !== 'object') return;
+    if(!e.id) e.id = wishUID();
+    if(e._ct === undefined) e._ct = Date.now();
+    if(e.amount === undefined || e.amount === '') e.amount = null;
+  });
 }
-function renderWishes(){
+function wishById(id){ for(var i=0;i<state.wishes.length;i++){ if(state.wishes[i].id===id) return state.wishes[i]; } return null; }
+function effortById(id){ for(var i=0;i<state.wishEfforts.length;i++){ if(state.wishEfforts[i].id===id) return state.wishEfforts[i]; } return null; }
+function wishIncome(wid){
+  var s = 0;
+  state.wishEfforts.forEach(function(e){ if(e.wishId===wid && typeof e.amount==='number' && isFinite(e.amount)) s += e.amount; });
+  return Math.round(s*100)/100;
+}
+function fmtMD(ds){ if(!ds) return ''; var p=String(ds).split('-'); return (+p[1])+'月'+(+p[2])+'日'; }
+function wDayLabel(ds){
+  var t = todayStr();
+  if(ds===t) return '今天 · '+fmtMD(ds);
+  var d = new Date(t+'T00:00:00'); d.setDate(d.getDate()-1);
+  var y = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  if(ds===y) return '昨天 · '+fmtMD(ds);
+  return fmtMD(ds) || '未注明日期';
+}
+function wDefEmoji(w){
+  var s = (w.text||'') + ' ' + (w.desc||'');
+  if(w.type==='money' || /钱|收入|赚|存款|自媒体|营业额/.test(s)) return '💰';
+  if(/旅|游|出去玩|海边|露营/.test(s)) return '🧳';
+  if(/书|读|学|英语|考试|课/.test(s)) return '📚';
+  if(/运动|健身|瘦|跑|瑜伽|体态|拉伸/.test(s)) return '🏃';
+  if(/吃|美食|蛋糕|咖啡|做饭/.test(s)) return '🍰';
+  if(/衣|买| Shopping|购物/.test(s)) return '🛍️';
+  return '🌷';
+}
+function wFindImg(img, mid){
+  if(!img || !mid) return;
+  mediaURL(mid).then(function(u){
+    if(u){ img.src = u; return; }
+    setTimeout(function(){ mediaURL(mid).then(function(u2){ if(u2) img.src = u2; }); }, 700);
+  });
+}
+
+/* ---------- 区域1：我的心愿 ---------- */
+function renderWishes(){ wishInit(); renderWishCards(); renderWishFilter(); renderWishFoot(); }
+function renderWishCards(){
   var box = el('wishList'); if(!box) return;
-  wishInit();
-  if(!state.wishes.length){ box.innerHTML = '<div class="wish-empty">暂无心愿，写下新目标🐱</div>'; return; }
-  var pend = [], done = [];
-  state.wishes.forEach(function(w, i){ (w.done?done:pend).push({w:w, i:i}); });
-  box.innerHTML = pend.concat(done).map(function(o){
-    return '<div class="wishitem'+(o.w.done?' done':'')+'" data-wi="'+o.i+'">'
-      + '<label class="cb"><input type="checkbox" class="wishchk" data-wi="'+o.i+'"'+(o.w.done?' checked':'')+'><span class="box"></span></label>'
-      + '<div class="wi-text" contenteditable="true" data-wi="'+o.i+'">'+esc(o.w.text)+'</div>'
-      + '</div>';
+  var pend = state.wishes.filter(function(w){ return !w.done; });
+  pend.sort(function(a,b){ return (b._ct||0)-(a._ct||0); });   /* 最新创建优先 */
+  if(!pend.length){ box.innerHTML = '<div class="wempty">还没有心愿，写下第一个小小心愿吧 🍊</div>'; return; }
+  box.innerHTML = pend.map(function(w){
+    var meta = [];
+    if(w.created) meta.push('创建于 '+fmtMD(w.created));
+    if(w.targetDate) meta.push('目标日期：'+fmtMD(w.targetDate));
+    var tag = w.type==='money' ? '<span class="wtag money">金额目标</span>' : '<span class="wtag">普通心愿</span>';
+    var prog = '';
+    if(w.type==='money' && +w.targetAmount > 0){
+      var cur = wishIncome(w.id), pct = Math.round(cur / w.targetAmount * 100);
+      prog = '<div class="wprog"><div class="wprog-txt">当前收入：'+cur+'元 / '+w.targetAmount+'元 · '+pct+'%</div>'
+           + '<div class="wprog-bar"><div class="wprog-fill" style="width:'+Math.min(100,Math.max(0,pct))+'%"></div></div></div>';
+    }
+    return '<div class="wcard" data-wid="'+esc(w.id)+'">'
+      + '<div class="wcard-top"><div class="wcard-name">'+esc(w.text)+'</div>'
+      + '<div class="wcard-ops">'
+      + '<button class="wop" data-act="edit" type="button">编辑</button>'
+      + '<button class="wop" data-act="del" type="button">删除</button>'
+      + '<button class="wop" data-act="done" type="button">完成心愿</button>'
+      + '</div></div>'
+      + (w.desc ? '<div class="wcard-desc">'+esc(w.desc)+'</div>' : '')
+      + '<div class="wcard-meta">'+tag+esc(meta.join(' · '))+'</div>'
+      + prog
+      + '<div class="wcard-btns">'
+      + '<button class="btn" data-act="effort" type="button">＋ 记录努力</button>'
+      + '<button class="btn ghost" data-act="foot" type="button">查看足迹</button>'
+      + '</div></div>';
   }).join('');
 }
-/* 完成后沉到末尾，取消完成后回到未完成区末尾 */
-function wishMove(w){
-  var i = state.wishes.indexOf(w); if(i>=0) state.wishes.splice(i, 1);
-  if(w.done){ state.wishes.push(w); return; }
-  var fd = -1;
-  for(var k=0;k<state.wishes.length;k++){ if(state.wishes[k].done){ fd=k; break; } }
-  if(fd < 0) state.wishes.push(w); else state.wishes.splice(fd, 0, w);
+function renderWishFilter(){
+  var sel = el('wfFilter'); if(!sel) return;
+  var keep = sel.value;
+  var opts = '<option value="">全部心愿</option>';
+  state.wishes.slice().sort(function(a,b){ return (b._ct||0)-(a._ct||0); }).forEach(function(w){
+    opts += '<option value="'+esc(w.id)+'">'+esc(w.text)+(w.done?'（已收藏）':'')+'</option>';
+  });
+  sel.innerHTML = opts;
+  sel.value = (keep && (keep==='' || wishById(keep))) ? keep : '';
 }
-var wishZoom = null;   /* 勾选后给文字套用与待办清单一致的放大动画 */
-/* 长按删除：不显示任何按钮，长按 0.5 秒后弹确认 */
-var wishLP = {timer:null, fired:false, item:null, x:0, y:0};
-function wishLPClear(){ if(wishLP.timer){ clearTimeout(wishLP.timer); wishLP.timer=null; } }
-function wishLPStart(e, item){
-  wishLPClear();
-  wishLP.fired = false; wishLP.item = item;
-  var pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
-  wishLP.x = pt.clientX||0; wishLP.y = pt.clientY||0;
-  wishLP.timer = setTimeout(function(){
-    wishLP.timer = null; wishLP.fired = true;
-    var w = state.wishes[+item.getAttribute('data-wi')];
-    if(!w) return;
-    if(!confirm('删除心愿「'+w.text+'」？')) return;
-    var i = state.wishes.indexOf(w);
-    if(i>=0) state.wishes.splice(i,1);
-    save(); renderWishes();
-  }, 500);
-}
-(function wishInitBind(){
-  var inp = el('wishInput'), list = el('wishList');
-  if(!inp || !list) return;
-  list.addEventListener('pointerdown', function(e){
-    var it = e.target.closest && e.target.closest('.wishitem'); if(!it) return;
-    /* 鼠标停在文字上是在编辑文字，不触发长按删除 */
-    if(e.pointerType === 'mouse' && e.target.closest && e.target.closest('.wi-text')) return;
-    wishLPStart(e, it);
-  });
-  list.addEventListener('pointermove', function(e){
-    if(!wishLP.timer) return;
-    if(Math.abs((e.clientX||0)-wishLP.x) > 10 || Math.abs((e.clientY||0)-wishLP.y) > 10) wishLPClear();
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-    list.addEventListener(ev, wishLPClear);
-  });
-  if(!window.PointerEvent){
-    list.addEventListener('mousedown', function(e){
-      var it = e.target.closest && e.target.closest('.wishitem'); if(!it) return;
-      if(e.target.closest && e.target.closest('.wi-text')) return;
-      wishLPStart(e, it);
-    });
-    ['mouseup','mouseleave'].forEach(function(ev){ list.addEventListener(ev, wishLPClear); });
+
+/* ---------- 区域2：我的行动足迹 ---------- */
+var wfAll = false;
+function renderWishFoot(){
+  var box = el('wfList'); if(!box) return;
+  var sel = el('wfFilter'), wid = sel ? sel.value : '';
+  var btn = el('wfAllBtn'); if(btn) btn.textContent = wfAll ? '只看最近7天' : '查看全部';
+  var start = '';
+  if(!wfAll){
+    var d = new Date(todayStr()+'T00:00:00'); d.setDate(d.getDate()-6);
+    start = d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   }
-  list.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  var numLock = false;
-  /* 输入即自动带序号：本次输入的第一个字符前补一次，之后删掉序号不再重复补 */
-  inp.addEventListener('input', function(){
-    if(!this.value){ numLock = false; return; }
-    if(numLock) return;
-    if(/^\s*\d/.test(this.value)) return;
-    numLock = true;
-    var pre = wishNextNo() + '. ';
-    var pos = (this.selectionStart==null ? this.value.length : this.selectionStart) + pre.length;
-    this.value = pre + this.value;
-    try{ this.setSelectionRange(pos, pos); }catch(err){}
+  var list = state.wishEfforts.filter(function(e){
+    if(wid && e.wishId !== wid) return false;
+    if(!wfAll && (e.date||'') < start) return false;
+    return true;
   });
-  inp.addEventListener('keydown', function(e){
-    if(e.key !== 'Enter') return;
-    var v = this.value.trim(); if(!v) return;
-    if(!/^\s*\d/.test(v)) v = wishNextNo() + '. ' + v;   /* 兜底：粘贴等绕过自动补号的情况 */
-    wishInit();
-    state.wishes.push({text:v, done:false});
-    this.value = ''; numLock = false;
-    save(); renderWishes();
+  list.sort(function(a,b){ if(a.date!==b.date) return (a.date||'')<(b.date||'')?1:-1; return (b._ct||0)-(a._ct||0); });
+  if(!list.length){
+    box.innerHTML = '<div class="wempty">'+(wid ? '这个心愿还没有留下努力的足迹，慢慢来也没关系。🌱' : '今天还没有留下努力的足迹，慢慢来也没关系。🌱')+'</div>';
+    return;
+  }
+  var html = '', lastDate = null;
+  list.forEach(function(e){
+    if(e.date !== lastDate){
+      if(lastDate !== null) html += '</div></div>';
+      html += '<div class="wf-day"><div class="wf-dayh">'+esc(wDayLabel(e.date))+'</div><div class="wf-list">';
+      lastDate = e.date;
+    }
+    var w = wishById(e.wishId);
+    html += '<div class="wf-item" data-eid="'+esc(e.id)+'">'
+      + '<div class="wf-wish">'+(w?wDefEmoji(w):'🍊')+' '+esc(w ? w.text : '（已删除的心愿）')+'</div>'
+      + '<div class="wf-text">'+esc(e.text||'')+'</div>'
+      + (typeof e.amount==='number' ? '<div class="wf-amt">＋ '+e.amount+' 元收入</div>' : '')
+      + '<div class="wf-ops"><button class="wop" data-act="eedit" type="button">编辑</button>'
+      + '<button class="wop" data-act="edel" type="button">删除</button></div>'
+      + '</div>';
   });
-  /* 打卡框：音效与待办清单完全一致（playFanfare + 文字放大动画） */
-  list.addEventListener('change', function(e){
-    var c = e.target.closest && e.target.closest('.wishchk'); if(!c) return;
-    var w = state.wishes[+c.getAttribute('data-wi')]; if(!w) return;
-    w.done = c.checked;
-    wishMove(w);
-    save();
-    if(w.done){ playFanfare(); wishZoom = state.wishes.indexOf(w); }
-    renderWishes();
-    if(wishZoom != null){
-      var t = list.querySelector('.wishitem[data-wi="'+wishZoom+'"] .wi-text');
-      if(t){ t.classList.add('zoomAnim'); t.addEventListener('animationend', function(){ t.classList.remove('zoomAnim'); }); }
-      wishZoom = null;
+  if(lastDate !== null) html += '</div></div>';
+  box.innerHTML = html;
+}
+
+/* ---------- 通用小弹窗 ---------- */
+var wCtx = null;
+function wModalOpen(html){ el('wModal').innerHTML = html; el('wMask').classList.add('show'); }
+function wModalClose(){ el('wMask').classList.remove('show'); wCtx = null; }
+function wOpenWishForm(w, prefill){
+  var edit = !!w;
+  wCtx = { mode: edit?'wish-edit':'wish-add', wid: w?w.id:null };
+  var h = '<h3>'+(edit?'编辑心愿':'写下一个心愿')+'</h3>'
+    + '<div class="wsub">小小心愿，慢慢实现。🍊</div>'
+    + '<div class="wfield"><label>心愿名称</label><input type="text" id="wfName" value="'+esc(edit?w.text:(prefill||''))+'" placeholder="想实现什么？"></div>'
+    + '<div class="wfield"><label>心愿描述（选填）</label><textarea id="wfDesc" placeholder="多写一点也没关系……">'+esc(edit?w.desc:'')+'</textarea></div>'
+    + '<div class="wfield"><label>目标日期（选填）</label><input type="date" id="wfTarget" value="'+esc(edit?w.targetDate:'')+'"></div>'
+    + '<div class="wfield"><label>心愿类型</label><select id="wfType">'
+    + '<option value="normal"'+((edit&&w.type==='money')?'':' selected')+'>普通心愿</option>'
+    + '<option value="money"'+((edit&&w.type==='money')?' selected':'')+'>金额目标</option></select></div>'
+    + '<div class="wfield" id="wfAmtField" style="display:'+((edit&&w.type==='money')?'block':'none')+'"><label>目标金额（元）</label>'
+    + '<input type="number" id="wfAmount" min="0" step="1" value="'+esc(edit&&w.targetAmount?w.targetAmount:'')+'" placeholder="例如 2000"></div>'
+    + '<div class="wmodal-btns"><button class="btn ghost" data-wact="cancel" type="button">取消</button>'
+    + '<button class="btn" data-wact="save-wish" type="button">'+(edit?'保存修改':'添加心愿')+'</button></div>';
+  wModalOpen(h);
+}
+function wSaveWish(){
+  var name = el('wfName').value.trim();
+  if(!name){ alert('请填写心愿名称'); return; }
+  var desc = el('wfDesc').value.trim(), td = el('wfTarget').value || '';
+  var type = el('wfType').value;
+  var amt = parseFloat(el('wfAmount') ? el('wfAmount').value : '');
+  if(type==='money' && !(amt>0)){ alert('金额目标请填写大于 0 的目标金额'); return; }
+  if(wCtx.mode==='wish-edit'){
+    var w = wishById(wCtx.wid); if(!w) return;
+    w.text=name; w.desc=desc; w.targetDate=td; w.type=type; w.targetAmount=type==='money'?amt:0;
+  } else {
+    state.wishes.push({ id:wishUID(), text:name, desc:desc, created:todayStr(),
+      targetDate:td, type:type, targetAmount:type==='money'?amt:0,
+      done:false, doneDate:'', donePhoto:'', doneNote:'', _ct:Date.now()+(++wishSeq) });
+    el('wishInput').value = '';
+  }
+  save(); wModalClose(); renderWishes();
+}
+function wOpenEffort(w, e){
+  var edit = !!e, money = (w.type==='money');
+  wCtx = { mode: edit?'effort-edit':'effort-add', wid:w.id, eid:e?e.id:null };
+  var h = '<h3>🌱 今天为这个心愿做了什么？</h3>'
+    + '<div class="wlinked">'+wDefEmoji(w)+' '+esc(w.text)+'</div>'
+    + '<div class="wfield"><label>记录今天做过的事……</label>'
+    + '<textarea id="weText" placeholder="记录今天做过的事……">'+esc(edit?e.text:'')+'</textarea></div>'
+    + (money ? '<div class="wfield"><label>今天新增收入（选填，元）</label>'
+      + '<input type="number" id="weAmount" min="0" step="0.01" value="'+esc(edit&&typeof e.amount==='number'?e.amount:'')+'" placeholder="例如 100"></div>' : '')
+    + '<div class="wsub">日期自动记录为 '+fmtMD(todayStr())+(edit?'（编辑保留原日期）':'')+'</div>'
+    + '<div class="wmodal-btns"><button class="btn ghost" data-wact="cancel" type="button">取消</button>'
+    + '<button class="btn" data-wact="save-effort" type="button">保存记录</button></div>';
+  wModalOpen(h);
+}
+function wSaveEffort(){
+  var txt = el('weText').value.trim();
+  if(!txt){ alert('写点今天做过的事吧'); return; }
+  var amtEl = el('weAmount'), amount = null;
+  if(amtEl && amtEl.value !== ''){ var n = parseFloat(amtEl.value); if(isFinite(n) && n>=0) amount = Math.round(n*100)/100; }
+  if(wCtx.mode==='effort-edit'){
+    var e = effortById(wCtx.eid); if(!e) return;
+    e.text = txt; e.amount = amount;
+  } else {
+    state.wishEfforts.push({ id:wishUID(), wishId:wCtx.wid, date:todayStr(), text:txt,
+      amount:amount, _ct:Date.now()+(++wishSeq) });
+  }
+  save(); wModalClose(); renderWishes();
+}
+function wOpenDone(w){
+  wCtx = { mode:'wish-done', wid:w.id };
+  var h = '<h3>恭喜你，这个心愿实现啦！🌷</h3>'
+    + '<div class="wsub">要把它收藏起来吗？</div>'
+    + '<div class="wlinked">'+wDefEmoji(w)+' '+esc(w.text)+'</div>'
+    + '<div class="wfield"><label>实际完成日期</label><input type="date" id="wdDate" value="'+todayStr()+'"></div>'
+    + '<div class="wfield"><label>完成照片（选填）</label><input type="file" id="wdPhoto" accept="image/*"></div>'
+    + '<div class="wfield"><label>一句话感想（选填）</label><textarea id="wdNote" placeholder="想对自己说点什么……"></textarea></div>'
+    + '<div class="wmodal-btns"><button class="btn ghost" data-wact="cancel" type="button">取消</button>'
+    + '<button class="btn" data-wact="save-done" type="button">收藏起来</button></div>';
+  wModalOpen(h);
+}
+function wSaveDone(){
+  var w = wishById(wCtx.wid); if(!w) return;
+  var f = el('wdPhoto'), file = f && f.files && f.files[0];
+  function finish(photoId){
+    w.done = true;
+    w.doneDate = el('wdDate').value || todayStr();
+    w.doneNote = el('wdNote').value.trim();
+    if(photoId) w.donePhoto = photoId;
+    save(); wModalClose(); renderWishes();
+    try{ playFanfare(); }catch(_e){}
+  }
+  if(file){
+    var mid = wishUID();
+    saveMedia(mid, file).then(function(ok){ finish(ok ? mid : ''); }).catch(function(){ finish(''); });
+  } else finish('');
+}
+
+/* ---------- 区域3：宝箱 → 照片墙 → 全屏详情 ---------- */
+function wWallOpen(){ renderWall(); el('wWall').classList.add('show'); }
+function renderWall(){
+  var box = el('wWallBody'); if(!box) return;
+  var done = state.wishes.filter(function(w){ return w.done; });
+  done.sort(function(a,b){ return (b.doneDate||'').localeCompare(a.doneDate||'') || (b._ct||0)-(a._ct||0); });
+  if(!done.length){ box.innerHTML = '<div class="wwall-empty">宝箱还空着，期待你的第一个小美好。🌱</div>'; return; }
+  box.innerHTML = '<div class="wgrid">' + done.map(function(w){
+    var img = w.donePhoto
+      ? '<img class="wgimg" data-mid="'+esc(w.donePhoto)+'" alt="'+esc(w.text)+'">'
+      : '<div class="wgdef">'+wDefEmoji(w)+'</div>';
+    return '<div class="wgcard" data-wid="'+esc(w.id)+'">'+img
+      + '<div class="wgtxt"><div class="wgt">'+esc(w.text)+'</div>'
+      + '<div class="wgd">'+(w.doneDate ? fmtMD(w.doneDate)+' 完成' : '已收藏')+'</div></div></div>';
+  }).join('') + '</div>';
+  box.querySelectorAll('.wgimg').forEach(function(im){ wFindImg(im, im.getAttribute('data-mid')); });
+}
+function wDetRow(k, v){ return '<div class="wdet-row"><div class="wdet-k">'+k+'</div><div class="wdet-v">'+esc(v)+'</div></div>'; }
+function wDetOpen(wid){
+  var w = wishById(wid); if(!w) return;
+  var p = [];
+  p.push('<div class="wdet-name">'+wDefEmoji(w)+' '+esc(w.text)+'</div>');
+  if(w.desc) p.push(wDetRow('当初写下的心愿', w.desc));
+  if(w.created) p.push(wDetRow('创建日期', fmtMD(w.created)));
+  if(w.targetDate) p.push(wDetRow('原定目标日期', fmtMD(w.targetDate)));
+  if(w.doneDate) p.push(wDetRow('实际完成日期', fmtMD(w.doneDate)));
+  if(w.type==='money' && +w.targetAmount>0)
+    p.push(wDetRow('目标金额 / 实际收入', w.targetAmount+' 元 / '+wishIncome(w.id)+' 元'));
+  if(w.donePhoto)
+    p.push('<div class="wdet-row"><div class="wdet-k">完成照片</div><img class="wdet-photo" id="wDetPhoto" data-mid="'+esc(w.donePhoto)+'" alt="完成照片"></div>');
+  var eff = state.wishEfforts.filter(function(e){ return e.wishId===wid; });
+  eff.sort(function(a,b){ return (a.date||'').localeCompare(b.date||'') || (a._ct||0)-(b._ct||0); });
+  if(eff.length){
+    var rows = eff.map(function(e){
+      return '<div class="wf-item"><div class="wf-wish">'+esc(fmtMD(e.date))+'</div>'
+        + '<div class="wf-text">'+esc(e.text||'')+'</div>'
+        + (typeof e.amount==='number' ? '<div class="wf-amt">＋ '+e.amount+' 元收入</div>' : '') + '</div>';
+    }).join('');
+    p.push('<div class="wdet-row"><div class="wdet-k">一路走来的努力</div><div class="wdet-eff">'+rows+'</div></div>');
+  }
+  if(w.doneNote) p.push(wDetRow('完成时的感想', w.doneNote));
+  el('wDetBody').innerHTML = p.join('');
+  var ph = el('wDetPhoto');
+  if(ph){
+    wFindImg(ph, ph.getAttribute('data-mid'));
+    ph.addEventListener('click', function(){ if(ph.src){ el('wLightImg').src = ph.src; el('wLightbox').classList.add('show'); } });
+  }
+  el('wDet').classList.add('show');
+  el('wDet').scrollTop = 0;
+}
+
+/* ---------- 事件绑定 ---------- */
+(function wishInitBind(){
+  var inp = el('wishInput'), addBtn = el('wishAddBtn'), list = el('wishList');
+  if(!inp || !list) return;
+  function openAdd(){ wOpenWishForm(null, inp.value.trim()); }
+  addBtn.addEventListener('click', openAdd);
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); openAdd(); } });
+
+  /* 区域1 卡片操作 */
+  list.addEventListener('click', function(e){
+    var card = e.target.closest && e.target.closest('.wcard'); if(!card) return;
+    var b = e.target.closest && e.target.closest('[data-act]'); if(!b) return;
+    var w = wishById(card.getAttribute('data-wid')); if(!w) return;
+    var a = b.getAttribute('data-act');
+    if(a==='edit') wOpenWishForm(w);
+    else if(a==='del'){
+      var n = state.wishEfforts.filter(function(x){ return x.wishId===w.id; }).length;
+      if(!confirm('删除心愿「'+w.text+'」？'+(n?'\n它关联的 '+n+' 条努力记录也会一并删除。':''))) return;
+      state.wishes.splice(state.wishes.indexOf(w), 1);
+      state.wishEfforts = state.wishEfforts.filter(function(x){ return x.wishId!==w.id; });
+      save(); renderWishes();
+    }
+    else if(a==='done') wOpenDone(w);
+    else if(a==='effort') wOpenEffort(w, null);
+    else if(a==='foot'){
+      var sel = el('wfFilter'); if(sel) sel.value = w.id;   /* 只显示该心愿的记录 */
+      wfAll = true;
+      renderWishFoot();
+      var sec = el('wFootSec'); if(sec && sec.scrollIntoView){ try{ sec.scrollIntoView({behavior:'smooth', block:'start'}); }catch(_e){} }
     }
   });
-  /* 文字（含序号）可直接点进去改，序号能改也能删 */
-  list.addEventListener('input', function(e){
-    var t = e.target.closest && e.target.closest('.wi-text'); if(!t) return;
-    var w = state.wishes[+t.getAttribute('data-wi')]; if(!w) return;
-    w.text = t.textContent.replace(/\s+$/,'');
-    save();
+
+  /* 区域2 筛选 / 查看全部 / 编辑删除记录 */
+  var fsel = el('wfFilter'), fallBtn = el('wfAllBtn'), fbox = el('wfList');
+  if(fsel) fsel.addEventListener('change', renderWishFoot);
+  if(fallBtn) fallBtn.addEventListener('click', function(){ wfAll = !wfAll; renderWishFoot(); });
+  if(fbox) fbox.addEventListener('click', function(e){
+    var item = e.target.closest && e.target.closest('.wf-item'); if(!item) return;
+    var b = e.target.closest && e.target.closest('[data-act]'); if(!b) return;
+    var ef = effortById(item.getAttribute('data-eid')); if(!ef) return;
+    if(b.getAttribute('data-act')==='eedit'){
+      var w = wishById(ef.wishId); if(!w){ alert('这条记录关联的心愿已删除'); return; }
+      wOpenEffort(w, ef);
+    } else if(b.getAttribute('data-act')==='edel'){
+      if(!confirm('删除这条努力记录？')) return;
+      state.wishEfforts.splice(state.wishEfforts.indexOf(ef), 1);
+      save(); renderWishes();
+    }
   });
-  list.addEventListener('blur', function(e){       /* blur 不冒泡，用捕获阶段 */
-    var t = e.target.closest && e.target.closest('.wi-text'); if(!t) return;
-    var w = state.wishes[+t.getAttribute('data-wi')]; if(!w) return;
-    w.text = t.textContent.replace(/\s+$/,'');
-    save();
-  }, true);
-  list.addEventListener('keydown', function(e){
-    var t = e.target.closest && e.target.closest('.wi-text'); if(!t) return;
-    if(e.key === 'Enter'){ e.preventDefault(); t.blur(); }
+
+  /* 弹窗：按钮委托 + 类型切换 + 点遮罩关闭 */
+  var modal = el('wModal'), mask = el('wMask');
+  modal.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-wact]'); if(!b) return;
+    var a = b.getAttribute('data-wact');
+    if(a==='cancel') wModalClose();
+    else if(a==='save-wish') wSaveWish();
+    else if(a==='save-effort') wSaveEffort();
+    else if(a==='save-done') wSaveDone();
   });
-  list.addEventListener('paste', function(e){
-    var t = e.target.closest && e.target.closest('.wi-text'); if(!t) return;
-    e.preventDefault();
-    var txt = (e.clipboardData || window.clipboardData).getData('text') || '';
-    try{ document.execCommand('insertText', false, txt); }catch(err){}
+  modal.addEventListener('change', function(e){
+    if(e.target.id==='wfType'){ var f = el('wfAmtField'); if(f) f.style.display = (e.target.value==='money'?'block':'none'); }
   });
-  /* 长按删除后紧随的 click 不再误触发勾选 */
-  list.addEventListener('click', function(e){
-    if(!wishLP.fired) return;
-    wishLP.fired = false;
-    if(e.target.closest && e.target.closest('.cb')){ e.preventDefault(); e.stopPropagation(); }
+  mask.addEventListener('click', function(e){ if(e.target===mask) wModalClose(); });
+
+  /* 宝箱开盖 → 照片墙 */
+  var chest = el('wChestBtn'), wrap = el('wChestWrap'), chestBusy = false;
+  if(chest) chest.addEventListener('click', function(){
+    if(chestBusy) return; chestBusy = true;
+    chest.classList.add('open'); wrap.classList.add('bump');
+    setTimeout(function(){
+      wWallOpen();
+      chest.classList.remove('open'); wrap.classList.remove('bump'); chestBusy = false;
+    }, 900);
+  });
+
+  /* 照片墙 / 全屏详情 / 照片放大：返回后照片墙保持原滚动位置 */
+  var wall = el('wWall'), det = el('wDet'), lb = el('wLightbox');
+  el('wWallBack').addEventListener('click', function(){ wall.classList.remove('show'); });
+  el('wDetBack').addEventListener('click', function(){ det.classList.remove('show'); });
+  lb.addEventListener('click', function(){ lb.classList.remove('show'); });
+  el('wWallBody').addEventListener('click', function(e){
+    var c = e.target.closest && e.target.closest('.wgcard'); if(!c) return;
+    wDetOpen(c.getAttribute('data-wid'));
   });
 })();
 
