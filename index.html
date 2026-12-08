@@ -1240,10 +1240,10 @@
   .wlist{ display:flex; flex-direction:column; gap:12px; }
   .wcard{ background:#fff; border:1px solid #F1EADC; border-radius:16px; padding:14px 15px;
     box-shadow:0 2px 8px rgba(224,150,88,.06); }
-  .wcard-top{ display:flex; align-items:flex-start; gap:8px; }
+  .wcard-top{ display:flex; align-items:flex-start; gap:6px; flex-wrap:wrap; }
   .wcard-name{ flex:1 1 auto; min-width:0; font-size:15px; font-weight:800; color:var(--ink); word-break:break-word; }
-  .wcard-ops{ display:flex; gap:2px; flex:none; }
-  .wop{ border:none; background:transparent; color:var(--sub); font-size:12px; padding:4px 6px;
+  .wcard-ops{ display:flex; gap:2px; flex:none; margin-left:auto; }
+  .wop{ border:none; background:transparent; color:var(--sub); font-size:11.5px; padding:4px 5px;
     cursor:pointer; border-radius:8px; white-space:nowrap; font-family:inherit; }
   .wop:active{ background:var(--accent-soft); }
   .wcard-desc{ font-size:13px; color:var(--sub); line-height:1.65; margin-top:6px; word-break:break-word; white-space:pre-wrap; }
@@ -1306,7 +1306,7 @@
 
   /* 照片墙（全屏层） */
   .wwall{ position:fixed; inset:0; background:var(--bg); z-index:220; display:none; overflow-y:auto;
-    -webkit-overflow-scrolling:touch; }
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
   .wwall.show{ display:block; }
   .wtopbar{ position:sticky; top:0; z-index:2; background:rgba(251,246,239,.94); display:flex; align-items:center;
     gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); }
@@ -1328,7 +1328,7 @@
 
   /* 全屏心愿详情 */
   .wdet{ position:fixed; inset:0; background:var(--bg); z-index:230; display:none; overflow-y:auto;
-    -webkit-overflow-scrolling:touch; }
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
   .wdet.show{ display:block; }
   .wdet-body{ padding:18px 16px 46px; max-width:640px; margin:0 auto; }
   .wdet-name{ font-size:21px; font-weight:800; color:#C77822; line-height:1.5; margin-bottom:14px; word-break:break-word; }
